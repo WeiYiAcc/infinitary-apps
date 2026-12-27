@@ -758,6 +758,65 @@ describe("a yes the captain gave on a crewmate's card", () => {
     expect(await refusal({ action: "maybe", covers: COVERS })).toContain("not an ordinary action");
     expect(await refusal({ action: "yes", covers: " " })).toContain("allows needs covers");
   });
+
+  describe("on a card whose button also sends an answer (INF-20118)", () => {
+    const QUESTION = "Run one live check with your own account?";
+    const option = (value: string, more = "") =>
+      `<label><input type="radio" name="live-check" value="${value}" required${more}> ${value === "yes" ? "Yes, sign in once" : "No, finish without it"}</label>`;
+    const asking = (options: string) =>
+      `<p>The fix is built.</p><fieldset data-inf-options-only><legend>${QUESTION}</legend>${options}</fieldset>`;
+    const show = async (
+      h: Awaited<ReturnType<typeof startedTask>>,
+      when?: { question: string; values: string[] }[],
+      body = asking(option("yes") + option("no")),
+    ) =>
+      h.specs[0]?.onCard?.({
+        title: TITLE,
+        body,
+        actions: [
+          { id: "send", label: "Send my answers", default: true },
+          { id: "later", label: "Leave waiting" },
+        ],
+        allows: { action: "send", covers: COVERS, ...(when ? { when } : {}) },
+      });
+    const YES = [{ question: "live-check", values: ["yes"] }];
+
+    it("says on the card which answer the yes waits on, and records the answer that gave it", async () => {
+      const h = await startedTask();
+      await show(h, YES);
+      await endTurn(h.crewmate, h.taskId, "The sign-in check waits on your answer.");
+      const card = h.supervisor.cards.snapshot().find((entry) => entry.taskId === h.taskId);
+      expect(card?.body).toContain("Only if you choose “Yes, sign in once”");
+      h.supervisor.cardActions.act(card?.id ?? "", "send", "chrome", {
+        answers: [{ name: "live-check", values: ["yes"], changed: true }],
+      });
+      await tick();
+      expect(h.tasks.get(h.taskId)?.delivery?.captainAllowances?.map((yes) => yes.words)).toEqual([
+        `Send my answers, on the card "${TITLE}": ${QUESTION} Yes, sign in once`,
+      ]);
+    });
+
+    it("refuses a mark that cannot tell the yes from a no, saying what passes", async () => {
+      const h = await startedTask();
+      await expect(show(h)).rejects.toThrow("Name the answers that mean yes in allows.when");
+      await expect(show(h, [])).rejects.toThrow("Name the answers that mean yes in allows.when");
+      await expect(show(h, [{ question: "live-check", values: [] }])).rejects.toThrow(
+        "List the values that mean yes",
+      );
+      await expect(show(h, [{ question: "live", values: ["yes"] }])).rejects.toThrow(
+        'names the question "live"',
+      );
+      await expect(show(h, [{ question: "live-check", values: ["ok"] }])).rejects.toThrow(
+        'names the value "ok"',
+      );
+      await expect(show(h, YES, asking(option("yes") + option("yes")))).rejects.toThrow(
+        'has 2 options with the value "yes"',
+      );
+      await expect(show(h, YES, asking(option("yes", " checked") + option("no")))).rejects.toThrow(
+        'arrives with "yes" already picked',
+      );
+    });
+  });
 });
 
 /**

@@ -1,3 +1,5 @@
+import { z } from "zod";
+import type { CardAnswer } from "./cardAnswers";
 import { type HoldOverride, reviewerOverrideWords, standingOverrideWords } from "./holds";
 
 /** A check as the captain's approval card showed it: its id, what it does, what it uses and the cost of one run. */
@@ -36,6 +38,22 @@ export type CaptainAllowance = {
   checks?: readonly ListedCheck[];
 };
 
+/**
+ * An answer that makes a marked button a yes (`allows.when`): one of these
+ * values, picked for this question. A button that sends answers says yes or
+ * no only through them, so the card names which, as a plan part's `when` does.
+ * Unbounded here: the emit refusal owns what a mark may name and says what
+ * passes, which a shape error on the way from a worker computer cannot.
+ */
+export const yesAnswerSchema = z.object({
+  question: z.string(),
+  values: z.array(z.string()),
+});
+export type YesAnswer = z.infer<typeof yesAnswerSchema>;
+
+/** A crewmate's marked yes as its card declares it (`emit_card.allows`). */
+export type AllowsMark = { action: string; covers: string; gate?: string; when?: YesAnswer[] };
+
 /** A crewmate's card whose action, once the captain clicks it, records a yes covering `covers`. */
 export type AllowanceOffer = {
   card: string;
@@ -45,6 +63,8 @@ export type AllowanceOffer = {
   covers: string;
   /** The stopped call's action key the yes lets run once. */
   gate?: string;
+  /** The answers that say yes; absent when the card asks no question with options, so the click itself is the yes. */
+  when?: YesAnswer[];
 };
 
 /**
@@ -53,12 +73,39 @@ export type AllowanceOffer = {
  * (docs/action-gate.md, "The captain's yes").
  */
 export function allowanceOfferOf(
-  allows: { action: string; covers: string; gate?: string } | undefined,
+  allows: AllowsMark | undefined,
   offer: string | undefined,
 ): Omit<AllowanceOffer, "card"> | undefined {
   if (!allows || !offer) return undefined;
   const gate = allows.gate?.trim();
-  return { offer, action: allows.action, covers: allows.covers.trim(), ...(gate ? { gate } : {}) };
+  return {
+    offer,
+    action: allows.action,
+    covers: allows.covers.trim(),
+    ...(gate ? { gate } : {}),
+    ...(allows.when?.length ? { when: allows.when } : {}),
+  };
+}
+
+/**
+ * The captain's own answers that say yes to a marked button, or undefined
+ * when they picked none, so no yes is kept. A skip's Default is the card's
+ * proposal and words under Something else are no option, so neither is a yes.
+ */
+export function yesAnswersPicked(
+  when: readonly YesAnswer[] | undefined,
+  answers: readonly CardAnswer[] | undefined,
+): CardAnswer[] | undefined {
+  if (!when?.length) return [];
+  const picked = (answers ?? []).flatMap((answer) => {
+    if (answer.skipped || answer.json) return [];
+    const yes = when.filter((entry) => entry.question === answer.name);
+    const values = answer.values.filter((value) =>
+      yes.some((entry) => entry.values.includes(value)),
+    );
+    return values.length > 0 ? [{ ...answer, values }] : [];
+  });
+  return picked.length > 0 ? picked : undefined;
 }
 
 /**

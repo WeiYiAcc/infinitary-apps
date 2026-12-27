@@ -756,7 +756,8 @@ when a digest lacks something asked about ("The read").
 The picks task only answers, so the host keeps every write it makes other than a run start or rerun until a click or a named yes sends it (`docs/forge.md`, "A yes that still stands").
 Its card's send action, the one the maintainer clicks to send their picks, carries `emit_card`'s `allows`, so that click is kept as a yes on the task's Already allowed list, whether the maintainer answers on the card itself or on the run's card (`docs/automation.md`, "A run's card").
 Its `covers` names exactly the writes the card drew word for word, and only those named by the selected choices: each selected non-plain reply and each `declined` or `pr-welcome` reply drawn under a selected offer choice.
-The host checks only that the yes still stands; which writes it covers is the picks task's judgment, read from the card's own picks ("After the click").
+Its `when` names, for each question, the choices that send one of those writes, so a click that holds or skips every one keeps no yes.
+The host checks only that such a choice was picked and that the yes still stands; which writes it covers is the picks task's judgment, read from the card's own picks ("After the click").
 It names no `allowance` on any `github_write` but that card's own id, never the intake direction, and acts on the picks only after the maintainer's click ("After the click").
 Once every card it raised is answered and every write it sent or kept is settled, it reports to the first mate and closes; asks filed meanwhile wait for the next picks task.
 It never counts as an open round, so new rounds list, read and draft while its card waits.

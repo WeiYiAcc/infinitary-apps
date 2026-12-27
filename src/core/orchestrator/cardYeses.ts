@@ -1,8 +1,12 @@
 import { GATE_CALL_MAX } from "@shared/actionGate";
+import { type AllowsMark, type YesAnswer, yesAnswersPicked } from "@shared/captainAllowances";
+import { anythingElseOf, type CardAnswer } from "@shared/cardAnswers";
+import { type QuestionForm, questionForms } from "@shared/cardQuestions";
 import { cardSizeRefusal } from "@shared/cardSize";
 import { requestWriteEffectOf } from "@shared/cards";
 import { servedNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import { said, saidMark } from "@shared/i18n/said";
 import type { WriteAsk } from "@shared/writeAsk";
 import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
 import { clean, KnowledgeRefusal, MAX } from "../knowledge/access";
@@ -42,6 +46,96 @@ export function allowsRefusal(input: DeclaredCardInput): void {
     throw new Error(
       "Card refused: allows needs covers, saying what the captain's yes allows, as the card asks it.",
     );
+  const why = yesWhenRefusal(input.body, allows.when ?? []);
+  if (why) throw new Error(`Card refused: ${why}`);
+}
+
+/**
+ * Why the answers a mark names as the yes cannot tell a yes from a no on
+ * this body, or undefined. The host never reads what an option means, so a
+ * card that offers options says which of them is the yes.
+ */
+function yesWhenRefusal(body: string, when: readonly YesAnswer[]): string | undefined {
+  const asked = questionForms(body).filter((question) => question.options.length > 0);
+  if (when.length === 0)
+    // i18n-exempt: a refusal served to the crewmate, never shown to a person
+    return asked[0]
+      ? `allows marks a button that also sends the answer to "${asked[0].name}", so a no there would be kept as the captain's yes. Name the answers that mean yes in allows.when, as [{question: "${asked[0].name}", values: [...]}]. When the click itself is the yes whatever they pick, name every option of one required question, or ask for the yes on a card of its own with no question.`
+      : undefined;
+  for (const { question: name, values } of when) {
+    const question = asked.find((entry) => entry.name === name);
+    if (!question)
+      // i18n-exempt: a refusal served to the crewmate, never shown to a person
+      return `allows.when names the question "${name}", but the body asks ${asked.length > 0 ? `only ${asked.map((entry) => `"${entry.name}"`).join(", ")}` : "no question with options"}. Name a radio, checkbox or select question of the body by its control name.`;
+    if (values.length === 0)
+      // i18n-exempt: a refusal served to the crewmate, never shown to a person
+      return `allows.when names no value for "${name}". List the values that mean yes.`;
+    for (const value of values) {
+      const offered = question.options.filter((option) => option.value === value);
+      if (offered.length !== 1)
+        // i18n-exempt: a refusal served to the crewmate, never shown to a person
+        return offered.length === 0
+          ? `allows.when names the value "${value}", which "${name}" does not offer. Its values are ${question.options.map((option) => `"${option.value}"`).join(", ")}.`
+          : `"${name}" has ${offered.length} options with the value "${value}", so its answer cannot tell the yes from the other. Give each option its own value.`;
+      if (question.opening.some((option) => option.value === value))
+        // i18n-exempt: a refusal served to the crewmate, never shown to a person
+        return `"${name}" arrives with "${value}" already picked, so a click could keep a yes the captain never picked. Leave it unpicked.`;
+    }
+  }
+  return undefined;
+}
+
+/** A question's options by the words the captain reads, as one phrase; its own words lead when the card's yes spans several questions. */
+function pickedWords(
+  forms: readonly QuestionForm[],
+  { question: name, values }: YesAnswer,
+  withQuestion: boolean,
+): string {
+  const question = forms.find((entry) => entry.name === name);
+  const picks = values
+    .map((value) => question?.options.find((option) => option.value === value)?.label || value)
+    .join(" / ");
+  if (!withQuestion) return picks;
+  const asked = question?.label || name;
+  return `${asked}${/[?？:：]$/.test(asked) ? "" : ":"} ${picks}`;
+}
+
+/** The answers a marked button's yes waits on, drawn in its strip; empty when the click itself is the yes. */
+function yesWhenLines(body: string, when: readonly YesAnswer[] | undefined): string {
+  if (!when?.length) return "";
+  const forms = questionForms(body);
+  return when
+    .map((entry) =>
+      saidMark(
+        said("planPartOnlyIf", { choice: pickedWords(forms, entry, when.length > 1) }),
+        "p",
+        "data-inf-yes-only-if",
+      ),
+    )
+    .join("");
+}
+
+/**
+ * What the captain said beside a marked button, when their answers make the
+ * click a yes: the options that say it, then their own words. Undefined
+ * when no answer says yes, so nothing is kept.
+ */
+export function yesSaid(
+  body: string,
+  when: readonly YesAnswer[] | undefined,
+  answers: readonly CardAnswer[] | undefined,
+): { words: string } | undefined {
+  const picked = yesAnswersPicked(when, answers);
+  if (!picked) return undefined;
+  const forms = questionForms(body);
+  const words = [
+    ...picked.map((answer) => {
+      const pick = pickedWords(forms, { question: answer.name, values: answer.values }, true);
+      return answer.written ? `${pick}, ${answer.written}` : pick;
+    }),
+    anythingElseOf(answers),
+  ];
+  return { words: words.filter(Boolean).join("; ") };
 }
 
 /**
@@ -78,7 +172,7 @@ export function gateCardRefusal(
 ): void {
   if (!stopped || !input.allows) return;
   const tooLarge = cardSizeRefusal(
-    `${input.body}${yesStrip(input.actions, input.allows, stopped)}`,
+    `${input.body}${yesStrip(input.actions, input.allows, stopped, input.body)}`,
     // i18n-exempt: a refusal served to the crewmate, never shown to a person
     "The app draws the stopped call whole on the card: make the card's own words shorter, or do the same work in shorter calls.",
   );
@@ -99,11 +193,13 @@ export function allowsStop(
 /** What the captain's yes keeps: the exact stopped call it lets run once, or what it covers. */
 export function yesStrip(
   actions: readonly { id: string; label?: string }[],
-  allows: { action: string; covers: string },
+  allows: AllowsMark,
   stopped: { tool: string; input: string } | undefined,
+  body: string,
 ): string {
   const label = actions.find((action) => action.id === allows.action)?.label ?? allows.action;
-  return stopped ? gateStrip(label, stopped) : allowsStrip(label, allows.covers);
+  const onlyIf = yesWhenLines(body, allows.when);
+  return stopped ? gateStrip(label, stopped, onlyIf) : allowsStrip(label, allows.covers, onlyIf);
 }
 
 /** The host's standing yes's action id, which no declared action may take. */
