@@ -99,7 +99,9 @@ it("says each fact of a closed task once and names the read that gives the rest"
   expect(text).toBe(
     [
       "1 of 1 matching task:",
-      "Empty fields are left out. Shortened or left out, whole with field: policies, decisions, time, sessions, computer, evidence_folder, card, resolution",
+      "An overview: each field below is one read away with field; nextOffset continues it.",
+      "card as text, 41 characters, the closing offer's body as markup",
+      "Empty fields are left out. Shortened or left out, whole with field: policies, decisions, time, sessions, computer, evidence_folder, resolution",
       '[{"key":"ORC-1",',
       '"task_id":"c1728401",',
       '"policies":{"delivery":"queue-pr","autonomy":{"value":true,"direction":{"id":"d-orchard","revision":1}},"rigor":"reviewed","revision":2},',
@@ -115,6 +117,14 @@ it("says each fact of a closed task once and names the read that gives the rest"
       `"resolution":{"action":"merge","answers":${JSON.stringify(ANSWERS)},"resolvedAt":1796752920000,"offer":{"basis":"emitted","title":"Count the harvest by tree","actions":${JSON.stringify(ACTIONS)},"risk":{"declared":{"blast":"medium","undo":"low"}}},"card":{"id":"card-harvest","status":"ready"}}}]`,
     ].join("\n"),
   );
+});
+
+it("names the newest card only as shortened when the closing offer holds its own body", async () => {
+  const row = harvest();
+  Object.assign(row.resolution?.offer as object, { body: "Count each harvest by row." });
+  const text = (await firstMate(row).run({ key: "ORC-1" })).text;
+  expect(text).not.toContain("the closing offer's body");
+  expect(namedFields(text)).toContain("card");
 });
 
 it("keeps a decision's answers when they are not the closing ones", async () => {

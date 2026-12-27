@@ -1187,7 +1187,7 @@ or empty and left out;
 `first_tag` stays when it is null,
 which says no tag holds the commit.
 Each time lane of a minute or more reads on one line (`working 3h05m, checks 12m`), and each policy reads as its value, with the direction behind it when there is one.
-`sessions`, `evidence_folder` and `computer` are only named, and so is `card` beside its `card_words`.
+`sessions`, `evidence_folder` and `computer` are only named, and so is `card` beside its `card_words`; when that card is the closing offer's body, its line says so.
 In `resolution`,
 the choice,
 the answers and the closing body's words stay whole;

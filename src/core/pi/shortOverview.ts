@@ -6,9 +6,13 @@ import type { TaskQueryRow } from "../tasks/taskQuery";
  * `named` because its whole takes a `field` read, or left out as empty. A
  * crewmate's command parses the full row again (`shapeTasksKeyOverview`), so
  * only the first mate gets this form (docs/task-record.md, "By-key closing
- * resolution").
+ * resolution"). With `offerInCard` the card stays for the caller to name as the
+ * body the captain chose from.
  */
-export function shortOverview(row: Readonly<Record<string, unknown>>): {
+export function shortOverview(
+  row: Readonly<Record<string, unknown>>,
+  offerInCard = false,
+): {
   row: Record<string, unknown>;
   named: string[];
 } {
@@ -17,7 +21,7 @@ export function shortOverview(row: Readonly<Record<string, unknown>>): {
   for (const [field, value] of Object.entries(row)) {
     // A null first tag says no tag holds the commit; an absent one says nobody looked.
     if (isEmpty(value) && !(field === "first_tag" && value === null)) continue;
-    const said = shortField(field, value, row);
+    const said = field === "card" && offerInCard ? value : shortField(field, value, row);
     if (said !== undefined) short[field] = said;
     if (said !== value) named.push(field);
   }

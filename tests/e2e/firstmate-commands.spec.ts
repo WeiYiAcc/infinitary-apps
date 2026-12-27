@@ -6,7 +6,7 @@ import { claudeSeatRequests, launchClaudeSeat, otherSeatRequests } from "./claud
 import { askFirstmate } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
 import { type MockProviderServer, startMockProvider } from "./mockProvider";
-import { requestToolNames, served } from "./providerRequest";
+import { latestServedTurn, requestToolNames, served, wholeAnswers } from "./providerRequest";
 import { shownCard } from "./stack";
 
 /**
@@ -111,24 +111,6 @@ for (const { runtime, prefix, launch, requests } of RUNTIMES) {
     expect(named).toMatch(/field short_title as text[^\n]*?(?:\n|\\n)Gauge repair/);
     expect(none).toMatch(/field short_title as json[^\n]*?(?:\n|\\n)null/);
 
-    // The first mate's overview and card read say each fact once and name the read for the rest.
-    const filed = await page.evaluate(async () =>
-      (await window.infinitary.cards.list()).find((shown) => shown.title === "Gauge repair filed"),
-    );
-    const [overview, words, markup] = await runLines(page, "What do that task and card say?", [
-      `infinitary-task-axi tasks --key ${gauge?.key}`,
-      `infinitary-task-axi open-work --card ${filed?.id}`,
-      `infinitary-task-axi open-work --card ${filed?.id} --markup`,
-    ]);
-    expect(overview).toContain(
-      "Empty fields are left out. Shortened or left out, whole with field:",
-    );
-    expect(overview).toContain("Repair the gauge");
-    expect(words).toContain("It waits in the backlog.");
-    expect(words).not.toContain("<p>");
-    expect(words).toContain("infinitary-task-axi open-work with card and markup true reads it");
-    expect(markup).toContain("<p>It waits in the backlog.</p>");
-
     const refusals = await runLines(page, "Try a few things the commands do not cover", [
       "ls -la ~",
       "infinitary-card-axi emit --title 'Leaked by a pipe' --body '<p>No.</p>' | tee card.txt",
@@ -143,13 +125,56 @@ for (const { runtime, prefix, launch, requests } of RUNTIMES) {
     expect(kept.filter((title) => title === "Repair the gauge")).toHaveLength(1);
     expect(kept.filter((title) => /^Leaked|^No such/.test(title))).toEqual([]);
 
+    // The first mate's overview and card read say each fact once and name the read for the rest,
+    // on open work and on closed work (the approved plan, "every read the first mate makes").
+    const filed = await page.evaluate(async () =>
+      (await window.infinitary.cards.list()).find((card) => card.title === "Gauge repair filed"),
+    );
+    const reads = [
+      `infinitary-task-axi tasks --key ${gauge?.key}`,
+      `infinitary-task-axi tasks --key ${gauge?.key} --field policies`,
+      `infinitary-task-axi open-work --card ${filed?.id}`,
+      `infinitary-task-axi open-work --card ${filed?.id} --markup`,
+    ];
+    const whole = async (words: string, lines: readonly string[]) => {
+      const clipped = await runLines(page, words, lines);
+      const steps = requests(mockProvider).map((body) => latestServedTurn(body)?.toolResults ?? []);
+      return wholeAnswers(steps, clipped);
+    };
+    const open = await whole("What do that task and card say?", [
+      ...reads,
+      "infinitary-task-axi open-work --markup",
+    ]);
+    expect(open[4]).toContain("markup reads one card's body: pass card with it.");
+    const ended = await runLines(page, "The gauge reads true, so end both", [
+      `infinitary-card-axi close --card-id ${filed?.id} --reason 'The gauge reads true.'`,
+      `infinitary-task-axi update --task ${gauge?.key} --drop --reason 'The gauge reads true.'`,
+    ]);
+    const closed = await whole("What do they say now that they ended?", reads);
+    for (const [state, status, [overview, policies, words, markup]] of [
+      ["open", "open", open],
+      ["closed", "dropped", closed],
+    ] as const) {
+      expect(overview, state).toMatch(/Shortened or left out, whole with field: [^\n]*policies/);
+      expect(overview, state).toContain('"title":"Repair the gauge"');
+      expect(overview, state).toContain(`"status":"${status}"`);
+      expect(policies, state).toContain("field policies as json");
+      expect(policies, state).toContain('"source"');
+      expect(words, state).toContain(`"state":"${state}"`);
+      expect(words, state).toContain('"body":"It waits in the backlog."');
+      expect(words, state).toContain(
+        "infinitary-task-axi open-work with card and markup true reads it",
+      );
+      expect(markup, state).toContain("<p>It waits in the backlog.</p>");
+    }
+
     const names = requestToolNames(requests(mockProvider).at(-1) ?? "").filter((name) =>
       name.startsWith(prefix),
     );
     expect(names.sort()).toEqual([`${prefix}${SEAT_COMMAND_TOOL_NAME}`, `${prefix}read_more`]);
     await test.info().attach("command-answers", {
       body: JSON.stringify(
-        { card, record, help, both, wrong, overview, words, markup, refusals, names },
+        { card, record, help, both, wrong, refusals, open, ended, closed, names },
         null,
         2,
       ),

@@ -1173,7 +1173,8 @@ function renderOversizedRow(
     ...row,
     ...(closing ? { resolution: closing.resolution } : {}),
   };
-  const short = form === "short" ? shortOverview(worded) : undefined;
+  const offerInCard = roles.card !== undefined;
+  const short = form === "short" ? shortOverview(worded, offerInCard) : undefined;
   const kept = short?.row ?? worded;
   const render = (): string => {
     const lines = omitted.map(
@@ -1209,7 +1210,10 @@ function renderOversizedRow(
     delete kept[field];
   };
   for (const { field, length } of sizes) {
-    if (length > longest && !keeps.has(field)) omit(field);
+    // Beside its words, a closing offer's markup is a second copy at any length,
+    // but its line is what says those words are the offer.
+    const saidAsWords = short && offerInCard && field === "card" && kept.card_words;
+    if ((length > longest && !keeps.has(field)) || saidAsWords) omit(field);
   }
   for (const { field } of sizes) {
     if (fitsPage(render())) break;

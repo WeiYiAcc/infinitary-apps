@@ -4,6 +4,7 @@
  * option, which the answer names", with each fact said once), driven through
  * a real CrewSupervisor (tests/helpers/crewHarness.ts).
  */
+import { fencedSpans } from "@shared/outsideData";
 import { describe, expect, it } from "vitest";
 import {
   fakeCrewmate,
@@ -14,6 +15,7 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
+import { seedTask } from "../tasks/seedTask";
 import { type OpenWorkHost, openWorkHost, readOpenWork } from "./openWork";
 
 fakeCrewTimersEachTest();
@@ -114,6 +116,122 @@ describe("open_work card", () => {
     expect(past.ending.chose).toBe("Use this");
     expect(past.body).toContain("When should counting start?");
     expect(await read({ markup: true })).toBe(BODY);
+  });
+
+  it("names a figure by its label, and only the fields a person can fill", async () => {
+    const { host, cardId } = await harvestCard();
+    const body =
+      '<figure aria-label="Trees by field"><svg aria-label="Trees by field"><text>North</text></svg></figure>' +
+      '<figure aria-label="How counting runs"><ol><li>Walk<style>li { color: red }</style></li></ol></figure>' +
+      "<svg><text>East<style>text { fill: red }</style></text></svg>" +
+      '<input type="checkbox" name="wet"><input type="radio" name="start" value="spring" data-fm-recommended>' +
+      '<input type="radio" name="start" value="winter" disabled><input name="old" value="1" disabled>' +
+      '<fieldset disabled><input name="closed"></fieldset>' +
+      '<select name="field"><option value="">Choose</option><option> North\n field </option><option disabled>South</option></select>' +
+      '<input name="count" value="412"><textarea name="note">Start early.</textarea>';
+    const from: OpenWorkHost = {
+      ...host,
+      openCards: () => host.openCards().map((card) => ({ ...card, body })),
+    };
+    const card = JSON.parse(afterReadAt((await readOpenWork(from, { card: cardId })).text));
+    expect(card.drawings.split("\n")).toEqual([
+      "drawing: Trees by field | North",
+      "figure: How counting runs",
+      "drawing: East",
+    ]);
+    expect(card.fields.split("\n")).toEqual([
+      "wet: on",
+      "start: spring (recommended)",
+      "field: North field",
+      "count: 412",
+      "note: text, filled with its words in body",
+    ]);
+    expect(card.body).toContain("Start early.");
+  });
+
+  // Intent: words an unsafe data reader took from outside reach the first mate only as marked
+  // data (docs/orchestrator-contract.md), in each part this read splits a card into.
+  it("marks an unsafe data reader's words in every part of its card", async () => {
+    const { h, host } = await harvestCard();
+    seedTask(h.tasks, {
+      id: "reader",
+      title: "Read the waiting issues",
+      status: "running",
+      shape: { kind: "research", deliverable: "answer", unsafe_data_reader: true },
+    });
+    const body =
+      '<p>OUTSIDE body</p><figure aria-label="OUTSIDE figure"><svg><text>OUTSIDE label</text></svg></figure>' +
+      '<label><input type="radio" name="OUTSIDE-name" value="OUTSIDE-value"> OUTSIDE option</label>';
+    const id = h.supervisor.cards.emitCrewmateCard(
+      "reader",
+      {
+        title: "OUTSIDE title",
+        body,
+        actions: [
+          {
+            id: "set",
+            label: "OUTSIDE set",
+            default: true,
+            effect: { kind: "open", target: "subscriptions", readerCommand: "OUTSIDE command" },
+          },
+          { id: "later", label: "OUTSIDE later" },
+        ],
+      },
+      "m",
+    );
+    // The card service takes an event put-off only while Automation runs, which this harness has not.
+    const until = {
+      kind: "event",
+      integration: "orchard",
+      event: "counted",
+      filter: { "OUTSIDE key": "OUTSIDE filter" },
+    } as const;
+    const from: OpenWorkHost = {
+      ...host,
+      openCards: () =>
+        host.openCards().map((card) => ({
+          ...card,
+          actions: card.actions.map((action) =>
+            action.id === "later" ? { ...action, until } : action,
+          ),
+        })),
+    };
+    const read = async (input: object = {}) =>
+      afterReadAt((await readOpenWork(from, { card: id, ...input })).text);
+    const markedIn = (value: unknown): string[] => {
+      if (typeof value === "string") {
+        const spans = fencedSpans(value);
+        expect(spans.every((span) => span.closed && span.label === "reader-data")).toBe(true);
+        let outside = value;
+        for (const span of [...spans].reverse())
+          outside = outside.slice(0, span.start) + outside.slice(span.end);
+        expect(outside).not.toContain("OUTSIDE");
+        return spans.map((span) => span.words.trim());
+      }
+      if (typeof value !== "object" || value === null) return [];
+      return Object.entries(value).flatMap(([key, item]) => [...markedIn(key), ...markedIn(item)]);
+    };
+
+    const card = JSON.parse(await read());
+    markedIn(card);
+    expect(markedIn(card.title)).toEqual(["OUTSIDE title"]);
+    expect(markedIn(card.body)).toEqual(["OUTSIDE body\n\nOUTSIDE option"]);
+    expect(markedIn(card.drawings)).toEqual(["figure: OUTSIDE figure\ndrawing: OUTSIDE label"]);
+    expect(markedIn(card.fields)).toEqual(["OUTSIDE-name: OUTSIDE-value"]);
+    const [set, later] = ["set", "later"].map((choice) =>
+      card.actions.find((action: { id: string }) => action.id === choice),
+    );
+    expect(set.effect).toMatchObject({ kind: "open", target: "subscriptions" });
+    expect(markedIn(set)).toEqual(["OUTSIDE set", "OUTSIDE command"]);
+    expect(later.until.kind).toBe("event");
+    expect(markedIn(later)).toEqual([
+      "OUTSIDE later",
+      "orchard",
+      "counted",
+      "OUTSIDE key",
+      "OUTSIDE filter",
+    ]);
+    expect(markedIn(await read({ markup: true }))).toEqual([body]);
   });
 
   it("asks for a card when markup comes without one", async () => {
