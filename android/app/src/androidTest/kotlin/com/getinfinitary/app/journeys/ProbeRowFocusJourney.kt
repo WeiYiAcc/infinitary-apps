@@ -42,8 +42,8 @@ abstract class ProbeRowFocus : CardLayoutJourney() {
     /** The shown card's title. */
     protected fun title(): String? = runCatching { shownOf(device.findObjects(By.res("card-title"))) { it.visibleBounds.width() }?.text }.getOrNull()
 
-    protected fun change(revise: List<String?> = emptyList(), close: List<String?> = emptyList()) {
-        val asked = JSONObject().put("revise", JSONArray(revise.filterNotNull())).put("close", JSONArray(close.filterNotNull()))
+    protected fun change(revise: List<String?> = emptyList(), close: List<String?> = emptyList(), arrive: String? = null) {
+        val asked = JSONObject().put("revise", JSONArray(revise.filterNotNull())).put("close", JSONArray(close.filterNotNull())).put("arrive", arrive ?: "")
         val answer = HomeControl.ask(URL("${control.trimEnd('/')}/probe-focus-change"), "POST", asked.toString(), 30_000)
         if (answer.status != 200) say("refused ${answer.body}")
     }
@@ -272,3 +272,29 @@ class ProbeRevisedStill : ProbeRowFocus() {
         }
     }
 }
+
+/** A tap in a card, a turn, and one update as it turns that revises every card and brings a new one. */
+abstract class ProbeTurnUpdate(private val part: Int) : ProbeRowFocus() {
+    @Test fun probe() {
+        open()
+        repeat(10) { set ->
+            val all = raise(set, count = 5)
+            repeat(5) { n ->
+                val held = tapBody()
+                val shown = title()
+                val wait = ((set * 5 + n) * 4 + part) * 3L
+                val arrow = CardNodes.bounds(instrumentation, "card-pager")
+                round(set * 10 + n, "at ${place()} shown $shown focus $held; all revised and one new $wait ms from the press") {
+                    val sent = thread { Thread.sleep(wait); change(revise = all, arrive = "${javaClass.simpleName}$set-$n".takeIf { n % 2 == 0 }) }
+                    arrow?.let { device.click(it.right - it.width() / 8, it.centerY()) }
+                    sent.join()
+                }
+            }
+        }
+    }
+}
+
+@RunWith(AndroidJUnit4::class) class ProbeTurnUpdate0 : ProbeTurnUpdate(0)
+@RunWith(AndroidJUnit4::class) class ProbeTurnUpdate1 : ProbeTurnUpdate(1)
+@RunWith(AndroidJUnit4::class) class ProbeTurnUpdate2 : ProbeTurnUpdate(2)
+@RunWith(AndroidJUnit4::class) class ProbeTurnUpdate3 : ProbeTurnUpdate(3)

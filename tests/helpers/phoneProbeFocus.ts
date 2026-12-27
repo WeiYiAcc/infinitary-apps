@@ -51,7 +51,7 @@ export async function raiseProbeCards(core: Core, said: string) {
 
 /** Titles to revise and to close, all sent to the phone in one update. */
 export async function changeProbeCards(core: Core, said: string) {
-  const { revise, close } = JSON.parse(said) as { revise: string[]; close: string[] };
+  const { revise, close, arrive } = JSON.parse(said) as { revise: string[]; close: string[]; arrive?: string };
   for (const title of revise) {
     const berth = berths.find((each) => each.title === title);
     if (!berth) throw new Error(`No berth ${title}`);
@@ -61,6 +61,12 @@ export async function changeProbeCards(core: Core, said: string) {
   for (const title of close) {
     const berth = berths.find((each) => each.title === title);
     if (berth) await core.dispatch("inf:cards:close", [berth.cardId]);
+  }
+  if (arrive) {
+    const task = seedTask(core.services.tasks, { id: `probe-${arrive}`, title: `Berth ${arrive}`, status: "idle" });
+    const berth: Berth = { taskId: task.id, title: `Berth ${arrive}`, cardId: "", version: 1, story: `berth-${arrive}`, lines: 5 };
+    berth.cardId = put(core, berth);
+    berths.push(berth);
   }
   core.services.supervisor.cards.flushBroadcast();
   return { ok: true };
