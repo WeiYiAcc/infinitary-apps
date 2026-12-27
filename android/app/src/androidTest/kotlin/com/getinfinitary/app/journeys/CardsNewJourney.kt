@@ -53,6 +53,7 @@ class CardsNewJourney : CardLayoutJourney() {
         // The captain's pick on the review: a card passed before its body drew was never read, so once N new has shown
         // every new card it comes back to that one, then goes away.
         val passed = newCards(round = 3, slowFirst = true)
+        Thread.sleep(8_000)
         pressNew(passed, listOf("3 new", "2 new", "1 new"))
         if (passed[0] in seenTitles()) fail("The slow first card was marked seen though the press left it before it drew\n${dump()}")
         pressNew(listOf(passed[3], passed[0]), listOf(null))

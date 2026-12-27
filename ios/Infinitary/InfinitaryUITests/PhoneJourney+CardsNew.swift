@@ -45,6 +45,7 @@ extension PhoneJourney {
         // The captain's pick on the review: a card passed before its body drew was never read, so once N new has shown
         // every new card it comes back to that one, then goes away.
         let passed = try await newCards(round: 3, slowFirst: true)
+        try await Task.sleep(for: .seconds(8))
         try await pressNew(passed, counts: ["3 new", "2 new", "1 new"], fresh: fresh)
         let early = try await seenTitles()
         XCTAssertFalse(early.contains(passed[0]), "The slow first card drew before the press left it")
