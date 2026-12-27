@@ -247,7 +247,11 @@ What such a direction can ask, and who carries it out:
   The crewmate shows its merge card only once an independent review passed at the offered version and every comment on its pull request is answered.
   Reading comments needs the Pull request comments runbook, which starts off and is one switch for every project; when it is off, the crewmate reports the direction with `needs_firstmate` and the first mate asks the captain to switch it on.
 
-The crew guidance is the Rigor levels runbook's `radar.md` section, served at every care, and its first-mate guide; the merge card's `risk` parameter points at it.
+The crew guidance is the Rigor levels runbook's `radar.md` section,
+which a crewmate at every care opens as its `risk-radar` guide when a direction names a reading (`docs/orchestrator-contract.md`,
+"Guides a crewmate opens"),
+and its first-mate guide;
+the merge card's `risk` parameter points at it.
 The crewmate rates its own change, so a low self-rating can leave a direction unapplied; the reading stays on every story and merge card for the captain to read.
 A direction naming the work itself, such as "changes to sign-in code", still applies when the task starts, as before.
 

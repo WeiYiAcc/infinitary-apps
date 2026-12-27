@@ -51,6 +51,7 @@ import {
   composePrompt,
   computersNoteFor,
   directionsFor,
+  foldersNoteFor,
   timeBudgetNoteFor,
   timeZoneNoteFor,
 } from "./promptContext";
@@ -263,6 +264,7 @@ export class CrewTurns {
       directions?: string,
       computers?: string,
       timeZone?: string,
+      folders?: string,
       assignment?: string,
     ) =>
       composePrompt(this.core, task.id, {
@@ -276,6 +278,7 @@ export class CrewTurns {
         directions,
         computers,
         timeZone,
+        folders,
         timeBudget,
         assignment,
         holdsPending: (snapshot) =>
@@ -288,10 +291,11 @@ export class CrewTurns {
       // turn carries them only when its conversation does not hold the
       // current set (`crewDirections.ts`).
       const directions = directionsFor(this.core, task.id, task);
-      // The captain's computers and time zone ride a turn the same way
-      // (`computersNoteFor`, `timeZoneNoteFor`).
+      // The captain's computers and time zone and the task's folders ride a turn
+      // the same way (`computersNoteFor`, `timeZoneNoteFor`, `foldersNoteFor`).
       const computers = computersNoteFor(this.core, task.id, task);
       const timeZone = timeZoneNoteFor(this.core, task.id, task);
+      const folders = foldersNoteFor(this.core, task.id, task);
       // What this very conversation read of its assignment, while it still holds it.
       const heldReview =
         foldsHeard &&
@@ -308,7 +312,7 @@ export class CrewTurns {
       // A limit saved while the review refreshed counts too: nothing is handed over yet.
       if (boundLeftOut(this.core, task.id, task.accountId)) throw new UseOnRefusal(task.id);
       task.servedAssignment = assignment;
-      let { served, lane, pending } = compose(directions, computers, timeZone, assignment);
+      let { served, lane, pending } = compose(directions, computers, timeZone, folders, assignment);
       // The rows it delivers name the turn, so a conversation on another
       // computer starts it once however often it is asked.
       let order = laneOrder(ids);
@@ -326,7 +330,7 @@ export class CrewTurns {
         laneIds = laneIds.filter((id) => id !== left.id);
         ids = ids.filter((id) => id !== left.id);
         ({ text: laneText, images: laneImages } = laneOf(rows));
-        ({ served, lane, pending } = compose(directions, computers, timeZone, assignment));
+        ({ served, lane, pending } = compose(directions, computers, timeZone, folders, assignment));
         order = laneOrder(ids);
       }
       // This computer is being updated: the turn never reaches its model,
@@ -342,7 +346,7 @@ export class CrewTurns {
           task,
           conversation,
           served,
-          { directions, computers, timeZone, assignment, pending },
+          { directions, computers, timeZone, folders, assignment, pending },
           current?.read
             ? { read: current.read, serves: Boolean(assignment || !current.text) }
             : undefined,

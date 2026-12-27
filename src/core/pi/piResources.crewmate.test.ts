@@ -35,12 +35,14 @@ import {
 describe("picture review reaches every crewmate", () => {
   it("serves visual inspection and truthful alt text independently of backend and evidence-folder placement", () => {
     for (const backend of [undefined, "pi", "claude"] as const) {
-      for (const evidenceDir of [undefined, "/app/crewmates/abc12345/evidence"]) {
-        const prompt = buildCrewmateSystemPrompt(backend, evidenceDir);
-        const review = prompt.indexOf("Before putting any picture or demo poster on a card");
-        expect(review).toBeGreaterThan(-1);
-        // Outside the care guidance: quick and answer tasks get it too.
-        expect(review).toBeLessThan(prompt.indexOf(RIGOR_SAFETY));
+      // Outside the care guidance: quick and answer tasks get it too.
+      for (const [folders, procedure] of [
+        [undefined, undefined],
+        [true, { delivery: "direct-pr", rigor: "quick" }],
+        [true, { delivery: "none", rigor: "none" }],
+      ] as const) {
+        const prompt = buildCrewmateSystemPrompt(backend, folders, undefined, procedure);
+        expect(prompt).toContain("Before putting any picture or demo poster on a card");
         expect(prompt).toContain("open it with your image-reading tool");
         expect(prompt).toContain("Write alt text from the file");
         expect(prompt).toContain("Retake one mostly blank, half-drawn or cut off");
@@ -60,18 +62,22 @@ describe("picture review reaches every crewmate", () => {
 });
 
 describe("where a crewmate keeps its evidence", () => {
-  it("names the task's evidence folder in the instructions when the host gives one, and keeps evidence out of commits", () => {
-    const evidenceDir = "/app/crewmates/abc12345/evidence";
-    const prompt = buildCrewmateSystemPrompt("claude", evidenceDir);
-    expect(prompt).toContain(`Your evidence folder is ${evidenceDir}`);
+  it("sends its proof to the evidence folder its messages name, and keeps evidence out of commits", () => {
+    const prompt = buildCrewmateSystemPrompt("claude", true);
+    expect(prompt).toContain("Your messages name this task's own folders");
+    expect(prompt).toContain(
+      "Screenshots, recordings and any proof your guidance asks you to keep go there",
+    );
     expect(prompt).toContain("never inside your working copy");
     // The stranger rule keeps local paths and private details out of what the project shows (PUBLIC_WRITING).
     expect(prompt).toContain("Leave out addresses, folder paths, clock times");
-    expect(buildCrewmateSystemPrompt("pi")).not.toContain("Your evidence folder is");
+    expect(buildCrewmateSystemPrompt("pi")).not.toContain(
+      "Your messages name this task's own folders",
+    );
   });
 
   it("says the folder goes a week after the close, and asks for one copy of each download", () => {
-    const prompt = buildCrewmateSystemPrompt("pi", "/app/crewmates/abc12345/evidence");
+    const prompt = buildCrewmateSystemPrompt("pi", true);
     expect(prompt).toContain("A week after your task closes, the app removes this folder");
     expect(prompt).toContain("belongs in your report or on a card");
     expect(prompt).toContain("Keep one copy of each download");
@@ -83,9 +89,7 @@ describe("where a crewmate keeps its evidence", () => {
       "A picture the repository's own instructions keep with the change, such as a release note's hero picture, is part of the change, not evidence: commit it where they say.";
     // Beside the standard tier's rule, and in the evidence folder line every tier reads.
     expect(buildCrewmateSystemPrompt("pi").split(keep)).toHaveLength(2);
-    expect(
-      buildCrewmateSystemPrompt("claude", "/app/crewmates/abc12345/evidence").split(keep),
-    ).toHaveLength(3);
+    expect(buildCrewmateSystemPrompt("claude", true).split(keep)).toHaveLength(3);
   });
 });
 
@@ -116,7 +120,7 @@ describe("what a crewmate asks before", () => {
     ];
     for (const backend of [undefined, "pi", "claude"] as const) {
       for (const kind of kinds) {
-        const prompt = buildCrewmateSystemPrompt(backend, undefined, undefined, undefined, kind);
+        const prompt = buildCrewmateSystemPrompt(backend, undefined, undefined, kind);
         expect(prompt).toContain(
           "Never merge a pull request or push to a default branch from your shell, even when your goal names that merge",
         );
@@ -175,9 +179,7 @@ describe("the audience rule (INF-2142's approved plan)", () => {
             backend,
             undefined,
             undefined,
-            undefined,
             procedure,
-            undefined,
             undefined,
             undefined,
             undefined,
@@ -243,13 +245,7 @@ describe("the default rule on tests (FI3-1756, the captain's approved plan)", ()
     ];
     for (const backend of [undefined, "pi", "claude"] as const) {
       for (const procedure of procedures) {
-        const prompt = buildCrewmateSystemPrompt(
-          backend,
-          undefined,
-          undefined,
-          undefined,
-          procedure,
-        );
+        const prompt = buildCrewmateSystemPrompt(backend, undefined, undefined, procedure);
         const label = `${backend}: ${JSON.stringify(procedure)}`;
         expect(prompt.split(CREWMATE_TEST_DEFAULT).length - 1, label).toBe(1);
       }
@@ -358,15 +354,7 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     // rides a turn, so the prompt a Claude conversation is stamped with
     // is the same whatever computers are listed.
     const prompt = (computers?: Parameters<typeof buildCrewmateSystemPrompt>[6]) =>
-      buildCrewmateSystemPrompt(
-        "claude",
-        undefined,
-        undefined,
-        false,
-        undefined,
-        undefined,
-        computers,
-      );
+      buildCrewmateSystemPrompt("claude", undefined, false, undefined, computers);
     const one = prompt({ workers: [{ name: "Kun's Mac mini" }] });
     expect(one).not.toContain("The captain's computers");
     expect(one).not.toContain(CAPTAIN_PLACE_RULE);
@@ -419,11 +407,9 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
       };
       return `${buildCrewmateSystemPrompt(
         "claude",
-        undefined,
-        undefined,
+        true,
         false,
         undefined,
-        "/work/tasks/t1/temp",
         computers,
       )}\n\n${crewmateComputersNote(computers)}`;
     };
@@ -679,7 +665,7 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     expect(prompt).not.toContain("however many rounds that takes");
     // Quick asks nothing beyond green CI: its own section is served at quick
     // and the Default procedure is not (captain ruling, 2026-09-19).
-    const quick = buildCrewmateSystemPrompt("pi", undefined, undefined, undefined, {
+    const quick = buildCrewmateSystemPrompt("pi", undefined, undefined, {
       delivery: "direct-pr",
       rigor: "quick",
     });
@@ -691,7 +677,7 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     // Careful is served the Default section and its own, which points at
     // the careful-change skill; the reviewer reaches the crewmate through
     // that skill and the first mate, never through this prompt's core.
-    const careful = buildCrewmateSystemPrompt("pi", undefined, undefined, undefined, {
+    const careful = buildCrewmateSystemPrompt("pi", undefined, undefined, {
       delivery: "direct-pr",
       rigor: "reviewed",
     });
@@ -806,7 +792,7 @@ describe("validation resource consent on every tier", () => {
     for (const backend of ["pi", "claude"] as const) {
       for (const delivery of ["direct-pr", "local-only", "none"] as const) {
         for (const rigor of ["quick", "standard", "reviewed", "none"] as const) {
-          const prompt = buildCrewmateSystemPrompt(backend, undefined, undefined, false, {
+          const prompt = buildCrewmateSystemPrompt(backend, undefined, false, {
             delivery,
             rigor,
           });

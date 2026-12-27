@@ -76,7 +76,9 @@ it.each(["pi", "claude"] as const)(
       },
       backend === "pi" ? fakeBinding("test-account") : { backend, accountId: "test-account" },
     );
-    expect(session.instructions.base).toContain(`Your card body folder is ${dir}`);
+    // The folder's own path rides its turns (INF-16001's approved plan, "Move them").
+    expect(session.instructions.base).toContain("Card body folder. Write every card body there");
+    expect(session.instructions.base).not.toContain(dir);
     const emit = session.tools.find((t) => t.name === "emit_card");
     expect(emit).toBeDefined();
     await emit?.run({ title: "Answer", body_file: "answer.html" });

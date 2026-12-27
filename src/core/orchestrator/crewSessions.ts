@@ -277,6 +277,9 @@ export class CrewSessions {
     const spec = this.core.options.sessionSpec
       ? this.core.options.sessionSpec(served, binding)
       : crewmateSessionSpec(this.core.options.paths, served, binding);
+    // Its folders ride its turns, never its prompt, as its tools were bound to them.
+    const { evidenceDir, tempDir, cardBodiesDir } = spec.callbacks ?? served;
+    task.folders = { evidenceDir, tempDir, cardBodiesDir };
     if (
       spec.speed &&
       (binding.backend === "claude" || (spec.model && !speedOfferFor(spec.model.provider)))

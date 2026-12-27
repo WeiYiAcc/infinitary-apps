@@ -439,6 +439,12 @@ export type CrewmateToolDelegate = {
   }) => void;
   taskId?: string;
   cwd?: string;
+  /**
+   * Its prompt names the crewmate's guides and leaves their text to the
+   * `guide` command (`crewGuides.ts`). Absent, the prompt carries each text
+   * whole and the command is not bound.
+   */
+  guides?: true;
   /** The task's temporary folder, where a tool may write a file the crewmate asked for (`sql`'s `out`). */
   tempDir?: string;
   /**
