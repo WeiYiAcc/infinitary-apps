@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { pickFrom, seededRandom } from "../../tests/helpers/seededRandom";
-import { findRuns, PrivateDetailFinder, RUN_PATTERNS } from "./privateDetails";
+import { FRAME_PRIVATE_FINDER } from "./plugins/framePrivateScript";
+import {
+  findRuns,
+  ON_SCREEN_PATTERNS,
+  onScreenDetails,
+  PrivateDetailFinder,
+  RUN_PATTERNS,
+} from "./privateDetails";
+
+/** What a card's page finds in `text`, by the bridge's own script. */
+const inPage = new Function(`${FRAME_PRIVATE_FINDER} return privateDetails;`)() as (
+  text: string,
+) => ReturnType<typeof onScreenDetails>;
 
 /**
  * A card may hold a long log with encoded text in it, a word of thousands of letters with no space. Read from every
@@ -91,6 +103,107 @@ describe("a 200,000-character text", () => {
         ["address", "nas.lan"],
         ["address", "fe80::1"],
       ]);
+    },
+  );
+});
+
+/**
+ * The screen reads its email and short IPv6 patterns run by run too, in the window (`onScreenDetails`) and in a card's
+ * page (`FRAME_PRIVATE_FINDER`), which takes the patterns' sources.
+ *
+ * Formal verification, property test. The rule: both find exactly what reading every on-screen pattern from every
+ * place finds, joined as the screen joins them: finds that overlap are one, named by the longest, the first of two as
+ * long.
+ */
+describe("the screen read run by run", () => {
+  const SEED = 19199;
+  const CASES = 4000;
+  const next = seededRandom(SEED);
+  const PIECES = [
+    ..."aZ1é_-.:@%+ ",
+    "fe80",
+    "::",
+    "1.2",
+    "192.168.1.20",
+    ".local",
+    "@a.io",
+    "x.com",
+    "sk-",
+    "xai-",
+    "ghp_",
+    "AKIA",
+    "\x1b[90m",
+  ];
+  const everyPlace = ON_SCREEN_PATTERNS.map(({ kind, pattern }) => ({
+    kind,
+    pattern: new RegExp(pattern.source, "gu"),
+  }));
+  const plainReading = (text: string) => {
+    const finds = everyPlace
+      .flatMap(({ kind, pattern }) =>
+        Array.from(text.matchAll(pattern), (match) => ({
+          kind,
+          start: match.index,
+          end: match.index + match[0].length,
+          longest: match[0].length,
+        })),
+      )
+      .sort((a, b) => a.start - b.start);
+    const joined: typeof finds = [];
+    for (const find of finds) {
+      const last = joined.at(-1);
+      if (!last || find.start >= last.end) joined.push({ ...find });
+      else {
+        last.end = Math.max(last.end, find.end);
+        if (find.longest > last.longest) Object.assign(last, { kind: find.kind, longest: find.longest });
+      }
+    }
+    return joined.map(({ kind, start, end }) => ({ kind, start, end, text: text.slice(start, end) }));
+  };
+
+  it(`finds in the window and in a card's page what reading from every place finds, seed ${SEED}`, () => {
+    for (let round = 0; round < CASES; round++) {
+      const alphabet = Array.from({ length: 2 + Math.floor(next() * 5) }, () =>
+        pickFrom(next, PIECES),
+      );
+      let text = "";
+      const length = Math.floor(next() * 80);
+      while (text.length < length) text += pickFrom(next, alphabet);
+      const plain = plainReading(text);
+      expect(onScreenDetails(text), JSON.stringify(text)).toEqual(plain);
+      expect(inPage(text), JSON.stringify(text)).toEqual(plain);
+    }
+  });
+
+  const LENGTH = 200_000;
+  const words = seededRandom(LENGTH);
+  const letters = (alphabet: string) => {
+    let text = "";
+    while (text.length < LENGTH) text += pickFrom(words, [...alphabet]);
+    return text;
+  };
+  const BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  const WORDS: Record<string, string> = {
+    "encoded text after a key's prefix": `sk-${letters(`${BASE64}-_`)}`,
+    "digits around periods": letters("0123456789."),
+    "hex digits and periods": `1.2${letters("0123456789abcdef.-")}`,
+    "hex groups with colons": letters("0123456789abcdef:"),
+    "an email's name with no @ after it": `@${letters(`${BASE64.slice(0, 62)}._%+-`)}`,
+  };
+
+  it.each(Object.entries(WORDS))(
+    "reads a 200,000-character word of %s within a second, the details after it found",
+    (_, word) => {
+      const text = `${word} sam@example.com and fe80::1`;
+      for (const read of [onScreenDetails, inPage]) {
+        const started = performance.now();
+        const found = read(text);
+        expect(performance.now() - started).toBeLessThan(1_000);
+        expect(found.slice(-2).map(({ kind, text }) => [kind, text])).toEqual([
+          ["email", "sam@example.com"],
+          ["address", "fe80::1"],
+        ]);
+      }
     },
   );
 });

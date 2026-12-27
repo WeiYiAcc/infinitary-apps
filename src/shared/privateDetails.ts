@@ -185,12 +185,11 @@ const V6_AFTER = String.raw`(?![\p{L}\p{N}_]|:[\p{L}\p{N}_:])`;
 /** IPv6 groups on either side of the `::` that leaves an address's zeros out. */
 const V6_GROUPS = "[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4})*";
 const V6_SHORT = `${V6_BEFORE}${V6_GROUPS}::(?:${V6_GROUPS})?${V6_AFTER}`;
-/** Network addresses written as numbers: IPv4, IPv6 with all eight groups and IPv6 written short. */
+/** Network addresses written as numbers in full: IPv4 and IPv6 with all eight groups (IPv6 written short: `V6_SHORT`). */
 const WHOLE_ADDRESSES = [
   new RegExp(String.raw`(?<![\d.])${OCTET}(?:\.${OCTET}){3}(?![\d.]*\d)`, "gu"),
   new RegExp(`${V6_BEFORE}(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}${V6_AFTER}`, "gu"),
 ];
-const NUMBERED_ADDRESSES = [...WHOLE_ADDRESSES, new RegExp(V6_SHORT, "gu")];
 /**
  * A computer's name on the local network, such as `studio-mac.local`: an address by name, a computer name on screen.
  * It may hold an underscore, as some computers' names and a key's form (`ghp_…`) do.
@@ -211,10 +210,7 @@ const SLASHED_SHARES = new RegExp(
  * An email whose domain is no local network's name: `sam@studio-mac.local` is a user name on a computer, which the
  * screen leaves drawn (`SSH_ADDRESS`).
  */
-const SCREEN_EMAIL = new RegExp(
-  String.raw`[${LETTER}._%+-]+@(?![${LETTER}.-]*${LOCAL_SUFFIX})[${LETTER}.-]+\.\p{L}{2,}`,
-  "gu",
-);
+const SCREEN_EMAIL = String.raw`${EMAIL_NAME}+@(?![${LETTER}.-]*${LOCAL_SUFFIX})[${LETTER}.-]+\.\p{L}{2,}`;
 /**
  * A user name at a computer's local name, such as `sam@studio-mac.local`: drawn on screen, and refused by the
  * feedback guard as an email address, as every address with an @ is there.
@@ -290,6 +286,11 @@ export function findRuns<K extends string>(
 }
 
 const EMAIL_RUNS = /* @__PURE__ */ runPattern(EMAIL, `(?=${EMAIL_NAME})`, `${EMAIL_NAME}+`);
+const SCREEN_EMAIL_RUNS = /* @__PURE__ */ runPattern(
+  SCREEN_EMAIL,
+  `(?=${EMAIL_NAME})`,
+  `${EMAIL_NAME}+`,
+);
 /** A local network name's start is a word's edge in its run of labels, so the search reads from each one. */
 const LOCAL_NAME_RUNS = /* @__PURE__ */ runPattern(
   LOCAL_NAMES,
@@ -302,9 +303,10 @@ const V6_SHORT_RUNS = /* @__PURE__ */ runPattern(
   `${V6_BEFORE}(?=[0-9A-Fa-f])`,
   V6_GROUPS,
 );
-/** The patterns the finder reads run by run. */
+/** The patterns read run by run, by the finder and by the screen (`ON_SCREEN_PATTERNS`). */
 export const RUN_PATTERNS = {
   email: EMAIL_RUNS,
+  screenEmail: SCREEN_EMAIL_RUNS,
   localName: LOCAL_NAME_RUNS,
   shortIpv6: V6_SHORT_RUNS,
 };
@@ -492,12 +494,19 @@ export type OnScreenDetail = { kind: OnScreenKind; start: number; end: number; t
 /**
  * The patterns the screen hides, as `onScreenDetails` reads them, finds that overlap hidden as one; a card's page reads
  * the same sources in its bridge (`FRAME_PRIVATE_SCRIPT`). Paths are not among them,
- * so an email or a key inside a path is hidden while the rest of the path stays drawn.
+ * so an email or a key inside a path is hidden while the rest of the path stays drawn. A pattern with `runs` is read
+ * run by run (`findRuns`), as a long word of encoded text would otherwise take seconds; the others are read from every
+ * place.
  */
-export const ON_SCREEN_PATTERNS: ReadonlyArray<{ kind: OnScreenKind; pattern: RegExp }> = [
+export const ON_SCREEN_PATTERNS: ReadonlyArray<{
+  kind: OnScreenKind;
+  pattern: RegExp;
+  runs?: RunPattern;
+}> = [
   ...Object.values(KEY_FORMATS).map((pattern) => ({ kind: "key" as const, pattern })),
-  { kind: "email", pattern: SCREEN_EMAIL },
-  ...NUMBERED_ADDRESSES.map((pattern) => ({ kind: "address" as const, pattern })),
+  { kind: "email", pattern: SCREEN_EMAIL_RUNS.pattern, runs: SCREEN_EMAIL_RUNS },
+  ...WHOLE_ADDRESSES.map((pattern) => ({ kind: "address" as const, pattern })),
+  { kind: "address", pattern: V6_SHORT_RUNS.pattern, runs: V6_SHORT_RUNS },
 ];
 
 /**
@@ -516,7 +525,9 @@ export const ON_SCREEN_HINT =
 export function onScreenDetails(text: string): OnScreenDetail[] {
   if (!ON_SCREEN_HINT.test(text)) return [];
   return joinOverlaps(
-    ON_SCREEN_PATTERNS.flatMap(({ kind, pattern }) => findAll(text, kind, [pattern])),
+    ON_SCREEN_PATTERNS.flatMap(({ kind, pattern, runs }) =>
+      runs ? findRuns(text, kind, runs) : findAll(text, kind, [pattern]),
+    ),
   ).map(({ start, end, finds }) => {
     const { kind } = finds.reduce((a, b) => (b.end - b.start > a.end - a.start ? b : a));
     return { kind, start, end, text: text.slice(start, end) };
