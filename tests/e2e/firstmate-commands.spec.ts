@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { SEAT_COMMAND_TOOL_NAME } from "../../src/core/axi/seatCommands";
 import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
+import { parseTasksFieldPage } from "../../src/core/pi/taskTools";
 import { CLAUDE_SEAT_TOOL_PREFIX } from "../../src/core/storage/sessionReader";
 import { namedFields, readPagedTaskQuery } from "../helpers/taskQueryText";
 import { claudeSeatRequests, launchClaudeSeat, otherSeatRequests } from "./claudeSeat";
@@ -178,7 +179,12 @@ for (const { runtime, prefix, launch, requests } of RUNTIMES) {
       expect(namedFields(overview), state).toContain("policies");
       expect(overview, state).toContain('"title":"Repair the gauge"');
       expect(overview, state).toContain(`"status":"${status}"`);
-      // It throws when a named field's read is missing or stops short of the whole.
+      // The rebuild below leaves a named field short when its read was refused, so count them here.
+      expect(
+        fields.map((read) => parseTasksFieldPage(read)?.field),
+        state,
+      ).toEqual(namedFields(overview));
+      // It throws when a field's read stops short of the whole.
       const [row] = readPagedTaskQuery([overview, ...fields]);
       expect(row, state).toMatchObject({
         policies: { delivery: { source: expect.any(String) } },

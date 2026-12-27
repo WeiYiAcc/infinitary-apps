@@ -239,6 +239,9 @@ function refOf(row: Row): DuplicateCardRef {
   return { id: row.id, title: row.title, resolved: row.resolved_at !== null };
 }
 
+/** A closed card with what each choice did, which `PastCard` leaves out so no window can run it. */
+export type AgentPastCard = Omit<PastCard, "actions"> & { actions: CardAction[] };
+
 export class CardStore {
   private readonly threads: CardThreadStore;
   private readonly evidence: CardEvidenceStore;
@@ -978,9 +981,32 @@ export class CardStore {
    * card, oldest first.
    */
   past(cardId: string, evidence?: readonly CardObservation[]): PastCard | undefined {
-    const last = this.lastSeen(cardId, evidence);
-    if (!last) return undefined;
-    const { row, resolvedAt, card, closing, offer } = last;
+    const past = this.pastForAgent(cardId, evidence);
+    return (
+      past && { ...past, actions: past.actions.map(({ effect: _effect, ...action }) => action) }
+    );
+  }
+
+  /** `past` before it takes off the choices' effects: for an agent's read, never a window's. */
+  pastForAgent(cardId: string, evidence?: readonly CardObservation[]): AgentPastCard | undefined {
+    const row = this.row(cardId) as
+      | (Row & { chosen_action: string | null; answers_json: string | null })
+      | undefined;
+    if (!row || row.resolved_at === null) return undefined;
+    const card = fromRow(row);
+    if (!card) return undefined;
+    const observations = (evidence ?? this.observations(cardId)).filter(
+      (entry) => !row.lifecycle_id || entry.lifecycleId === row.lifecycle_id,
+    );
+    const closing = observations.findLast(
+      (entry) =>
+        (entry.kind === "action" && entry.payload.closes && entry.payload.recognized) ||
+        entry.kind === "exit",
+    );
+    const offers = observations.flatMap((entry) => (entry.kind === "offer" ? [entry] : []));
+    const seenOfferId = observations.findLast((entry) => entry.kind === "seen")?.offerId;
+    const offerId = seenOfferId ?? closing?.offerId ?? offers.at(-1)?.id;
+    const offer = offers.find((entry) => entry.id === offerId)?.payload;
 
     let how: PastEnding = "unknown";
     let actionId: string | undefined;
@@ -1052,7 +1078,7 @@ export class CardStore {
       ...(model ? { model } : {}),
       ...((offer ?? card).modelEffort ? { modelEffort: (offer ?? card).modelEffort } : {}),
       body: withPictureSizes(offer?.body ?? card.body, offer ? offer.pictures : card.pictures),
-      actions: actions.map(({ effect: _effect, ...action }) => action),
+      actions,
       ...((offer?.width ?? card.width) ? { width: offer?.width ?? card.width } : {}),
       ...(risk ? { risk } : {}),
       ...(requiredActions !== undefined ? { requiredActions } : {}),
@@ -1060,7 +1086,7 @@ export class CardStore {
       ...(card.files?.length ? { files: card.files } : {}),
       ending: {
         how,
-        at: closing?.recordedAt ?? resolvedAt,
+        at: closing?.recordedAt ?? row.resolved_at,
         ...(actionId ? { actionId } : {}),
         ...(label ? { label } : {}),
         ...(labelSaid ? { labelSaid } : {}),
@@ -1071,38 +1097,6 @@ export class CardStore {
       ...(carried ? { carried } : {}),
       messages: this.messages(cardId),
     };
-  }
-
-  /**
-   * The choices of the version `past` gives, with the effects it leaves out so
-   * that no view of a closed card can run one: for an agent's read only.
-   */
-  pastActions(cardId: string): CardAction[] | undefined {
-    const last = this.lastSeen(cardId);
-    return last && (last.offer?.actions ?? last.card.actions);
-  }
-
-  /** A closed card's row, its closing interaction and the offer the captain last saw (`past`). */
-  private lastSeen(cardId: string, evidence?: readonly CardObservation[]) {
-    const row = this.row(cardId) as
-      | (Row & { chosen_action: string | null; answers_json: string | null })
-      | undefined;
-    if (!row || row.resolved_at === null) return undefined;
-    const card = fromRow(row);
-    if (!card) return undefined;
-    const observations = (evidence ?? this.observations(cardId)).filter(
-      (entry) => !row.lifecycle_id || entry.lifecycleId === row.lifecycle_id,
-    );
-    const closing = observations.findLast(
-      (entry) =>
-        (entry.kind === "action" && entry.payload.closes && entry.payload.recognized) ||
-        entry.kind === "exit",
-    );
-    const offers = observations.flatMap((entry) => (entry.kind === "offer" ? [entry] : []));
-    const seenOfferId = observations.findLast((entry) => entry.kind === "seen")?.offerId;
-    const offerId = seenOfferId ?? closing?.offerId ?? offers.at(-1)?.id;
-    const offer = offers.find((entry) => entry.id === offerId)?.payload;
-    return { row, resolvedAt: row.resolved_at, card, closing, offer };
   }
 
   /** How a resolved card's row ended (`rowEnding`); undefined while it is open. */

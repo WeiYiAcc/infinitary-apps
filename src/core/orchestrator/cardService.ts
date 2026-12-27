@@ -44,7 +44,7 @@ import type { WritingModel } from "../session/session";
 import type { EmittedCardInput } from "../session/tools";
 import { chosenSpelling } from "../storage/cardRowEnding";
 import { type CardSearchInput, type CardSearchRow, searchCards } from "../storage/cardSearch";
-import type { CardResolution, DuplicateResult } from "../storage/cardStore";
+import type { AgentPastCard, CardResolution, DuplicateResult } from "../storage/cardStore";
 import type { SeenMergeAct } from "../storage/taskRecords";
 import { cardAskedOf } from "../tasks/taskOrigin";
 import { endingAnswers } from "./answerTaskResponse";
@@ -53,7 +53,6 @@ import { CardEvidence, type CardInteractionEvidence } from "./cardEvidence";
 import { CardFactsRefresh } from "./cardFactsRefresh";
 import { cardPlaceOf } from "./cardPlace";
 import { cardHostMarks } from "./cardProjects";
-import type { AgentPastCard } from "./cardReadParts";
 import { CardRelease } from "./cardRelease";
 import { CardRequiredActions } from "./cardRequiredActions";
 import { CardResolutions } from "./cardResolutions";
@@ -1132,16 +1131,22 @@ export class CardService {
 
   /** A closed card as the captain last saw it, read-only (FI3-579); never changes anything. */
   past(cardId: string): PastCard | undefined {
-    if (this.cards.has(cardId)) return undefined;
-    const past = this.host.cardStore.past(cardId);
-    const taskKey = past?.taskId ? this.host.tasks.get(past.taskId)?.key : undefined;
-    return past && taskKey ? { ...past, taskKey } : past;
+    return this.closedCard(cardId, (id) => this.host.cardStore.past(id));
   }
 
-  /** A closed card for an agent's read: `past`, each choice with the effect it had (`CardStore.pastActions`). */
+  /** `past` for an agent's read, each choice with the effect it had; never for a window. */
   pastForAgent(cardId: string): AgentPastCard | undefined {
-    const past = this.past(cardId);
-    return past && { ...past, actions: this.host.cardStore.pastActions(cardId) ?? past.actions };
+    return this.closedCard(cardId, (id) => this.host.cardStore.pastForAgent(id));
+  }
+
+  private closedCard<C extends PastCard>(
+    cardId: string,
+    read: (cardId: string) => C | undefined,
+  ): C | undefined {
+    if (this.cards.has(cardId)) return undefined;
+    const past = read(cardId);
+    const taskKey = past?.taskId ? this.host.tasks.get(past.taskId)?.key : undefined;
+    return past && taskKey ? { ...past, taskKey } : past;
   }
 
   /** A card's thread as it stands, oldest first (`CardThreads`). */
