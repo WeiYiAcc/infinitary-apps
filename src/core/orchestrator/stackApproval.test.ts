@@ -221,11 +221,11 @@ it.each(["unchanged", "changed", "clash"] as const)(
         },
         () => [],
       );
-      if (boot === 0) ladder.followBase(tasks.get(later.id)!);
+      if (boot === 0) await ladder.followBase(tasks.get(later.id)!);
       await batches.pass(project.id);
       await batches.fitted(project.id);
-      ladder.followBase(tasks.get(later.id)!);
-      ladder.followBase(tasks.get(later.id)!);
+      await ladder.followBase(tasks.get(later.id)!);
+      await ladder.followBase(tasks.get(later.id)!);
       const wakes = inbox.pending(later.id);
       expect(wakes.map((w) => w.facts?.kind)).toEqual(
         mode === "unchanged" ? [] : [mode === "changed" ? "base-moved" : "batch-rebuild"],

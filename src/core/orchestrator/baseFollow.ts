@@ -68,23 +68,41 @@ export async function followBase(
       : [];
     for (const version of carriers)
       if (await holds(record.repoDir, head, version)) return undefined;
-    const review = record.delivery?.checkTarget;
-    if (review && isForkReview(review)) {
-      const versions = [
-        base.from,
-        ...(tasks.changeFor(base.task.id)?.versions ?? []).map((version) => version.head),
-      ];
-      const dir = record.repoDir;
-      const carried = await Promise.all(
-        [...new Set(versions)].map((version) => holds(dir, head, version)),
-      );
-      if (!carried.includes(true)) return undefined;
-    }
+    if (await reviewHoldsNoPart(tasks, record, { taskId: base.task.id, from: base.from }, head))
+      return undefined;
     return LEFT_OUT_WORDS.behindBase(base.newest);
   }
   if (base.newest !== base.from)
     tasks.placement.setBuiltOn(taskId, { ...builtOn, head: base.newest });
   return undefined;
+}
+
+/**
+ * Whether `record` reviews a contributor's own pull request whose branch at
+ * `head` (by default the version its review read) holds no version of the
+ * part its working copy started on: neither `from`, the version it started
+ * on, nor any pushed version of that part (INF-18674, INF-19175). Such a
+ * pull request never built on the part, so neither its merge card nor its
+ * crewmate's steers follow that part. A `head` this checkout does not hold
+ * holds none of them.
+ */
+export async function reviewHoldsNoPart(
+  tasks: TaskService,
+  record: Pick<TaskRecord, "repoDir" | "delivery">,
+  part: { taskId: string; from: string },
+  head = record.delivery?.checkTarget?.headSha,
+): Promise<boolean> {
+  const review = record.delivery?.checkTarget;
+  const dir = record.repoDir;
+  if (!review || !isForkReview(review) || !dir || !head) return false;
+  const versions = [
+    part.from,
+    ...(tasks.changeFor(part.taskId)?.versions ?? []).map((version) => version.head),
+  ];
+  const carried = await Promise.all(
+    [...new Set(versions)].map((version) => holds(dir, head, version)),
+  );
+  return !carried.includes(true);
 }
 
 /**

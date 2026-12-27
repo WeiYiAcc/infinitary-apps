@@ -1662,7 +1662,7 @@ export class IdleLadder {
         this.timedWaits.endCheckBackUnderCard(record.id, decision, now);
       }
       // The part under a part built on it says more than its wait's close does.
-      const told = this.steers.followBase(record);
+      const told = await this.steers.followBase(record);
       for (const ended of this.endedWaits(record))
         if (ended.task.id !== told) this.steers.endDependencyWait(record.id, ended);
       for (const moved of this.steers.movedWaits(record))
