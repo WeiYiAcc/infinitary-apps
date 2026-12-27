@@ -111,6 +111,24 @@ for (const { runtime, prefix, launch, requests } of RUNTIMES) {
     expect(named).toMatch(/field short_title as text[^\n]*?(?:\n|\\n)Gauge repair/);
     expect(none).toMatch(/field short_title as json[^\n]*?(?:\n|\\n)null/);
 
+    // The first mate's overview and card read say each fact once and name the read for the rest.
+    const filed = await page.evaluate(async () =>
+      (await window.infinitary.cards.list()).find((shown) => shown.title === "Gauge repair filed"),
+    );
+    const [overview, words, markup] = await runLines(page, "What do that task and card say?", [
+      `infinitary-task-axi tasks --key ${gauge?.key}`,
+      `infinitary-task-axi open-work --card ${filed?.id}`,
+      `infinitary-task-axi open-work --card ${filed?.id} --markup`,
+    ]);
+    expect(overview).toContain(
+      "Empty fields are left out. Shortened or left out, whole with field:",
+    );
+    expect(overview).toContain("Repair the gauge");
+    expect(words).toContain("It waits in the backlog.");
+    expect(words).not.toContain("<p>");
+    expect(words).toContain("infinitary-task-axi open-work with card and markup true reads it");
+    expect(markup).toContain("<p>It waits in the backlog.</p>");
+
     const refusals = await runLines(page, "Try a few things the commands do not cover", [
       "ls -la ~",
       "infinitary-card-axi emit --title 'Leaked by a pipe' --body '<p>No.</p>' | tee card.txt",
@@ -130,7 +148,11 @@ for (const { runtime, prefix, launch, requests } of RUNTIMES) {
     );
     expect(names.sort()).toEqual([`${prefix}${SEAT_COMMAND_TOOL_NAME}`, `${prefix}read_more`]);
     await test.info().attach("command-answers", {
-      body: JSON.stringify({ card, record, help, both, wrong, refusals, names }, null, 2),
+      body: JSON.stringify(
+        { card, record, help, both, wrong, overview, words, markup, refusals, names },
+        null,
+        2,
+      ),
       contentType: "application/json",
     });
   });
