@@ -84,6 +84,8 @@ export const ANDROID_PARTS = [
   { name: "probe-swiping", test: "com.getinfinitary.app.journeys.ProbeRevisedWhileSwiping" },
   { name: "probe-two", test: "com.getinfinitary.app.journeys.ProbeSwipeTwo" },
   { name: "probe-both", test: "com.getinfinitary.app.journeys.ProbeReviseAndLeave" },
+  { name: "probe-new-chord", test: "com.getinfinitary.app.journeys.ProbeNewChord" },
+  { name: "probe-round-chord", test: "com.getinfinitary.app.journeys.ProbeRoundChord" },
   { name: "probe-new", test: "com.getinfinitary.app.journeys.ProbeNewPress" },
   { name: "probe-round", test: "com.getinfinitary.app.journeys.ProbeRound" },
   { name: "probe-pick", test: "com.getinfinitary.app.journeys.ProbePick" },

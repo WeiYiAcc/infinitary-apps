@@ -11,6 +11,8 @@
     "probe-both": 250000,
     "probe-revised": 250000,
     "probe-new": 700000,
+    "probe-new-chord": 700000,
+    "probe-round-chord": 700000,
     "probe-round": 700000,
     "probe-pick": 700000,
     "join-read": 75192,

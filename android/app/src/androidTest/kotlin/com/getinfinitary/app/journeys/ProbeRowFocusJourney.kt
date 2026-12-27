@@ -2,6 +2,7 @@ package com.getinfinitary.app.journeys
 
 import android.app.ActivityManager
 import android.util.Log
+import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import com.getinfinitary.kit.HomeControl
@@ -64,6 +65,11 @@ abstract class ProbeRowFocus : CardLayoutJourney() {
         if (on) device.swipe(right, y, left, y, steps) else device.swipe(left, y, right, y, steps)
     }
 
+    protected fun chord(code: Int, alt: Boolean = false) {
+        val meta = KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON or KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON
+        device.pressKeyCode(code, if (alt) meta or KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON else meta)
+    }
+
     protected fun chevronPress(on: Boolean) = runCatching { chevron(on) }
 
     protected fun round(n: Int, words: String, act: () -> Unit) {
@@ -96,12 +102,46 @@ class ProbeStillLast : ProbeRowFocus() {
 class ProbeAnswer : ProbeRowFocus() {
     @Test fun probe() {
         open()
-        repeat(12) { n ->
+        repeat(14) { n ->
             raise(n, lines = 1)
             if (n % 3 != 2) { chevronPress(false); Thread.sleep(1_200) }
+            var held = tapBody()
+            val at = CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "card-action-later") }
+            // Scrolling may have moved focus; a choice picked in the body, as an ordinary answer does, gives it back.
+            if (focus() != "CardBody") held = tapBody()
+            val press = CardNodes.bounds(instrumentation, "card-action-later") ?: at
+            round(n, "at ${place()} shown ${title()} focus $held then ${focus()}; Not now $press") { press?.let { device.click(it.centerX(), it.centerY()) } }
+        }
+    }
+}
+
+/** A tap in the last card's body, then the hardware keyboard's own New chord. */
+@RunWith(AndroidJUnit4::class)
+class ProbeNewChord : ProbeRowFocus() {
+    @Test fun probe() {
+        open()
+        repeat(12) { n ->
+            raise(n, count = if (n % 2 == 0) 8 else 5)
+            chevronPress(false); Thread.sleep(1_200)
             val held = tapBody()
-            val press = device.findObject(By.res("card-action-later"))
-            round(n, "at ${place()} shown ${title()} focus $held; Not now ${press != null}") { runCatching { press?.click() }.onFailure { say("no press $it") } }
+            round(n, "at ${place()} shown ${title()} focus $held; New chord") { chord(KeyEvent.KEYCODE_RIGHT_BRACKET, alt = true) }
+        }
+    }
+}
+
+/** A tap in the last card's body, then the hardware keyboard's next chord past the end, and back. */
+@RunWith(AndroidJUnit4::class)
+class ProbeRoundChord : ProbeRowFocus() {
+    @Test fun probe() {
+        open()
+        repeat(4) { set ->
+            raise(set, count = if (set % 2 == 0) 8 else 5)
+            repeat(4) { n ->
+                if (n == 0) { chevronPress(false); Thread.sleep(1_200) }
+                val held = tapBody()
+                val on = n % 2 == 0
+                round(set * 10 + n, "at ${place()} shown ${title()} focus $held; chord round the end ${if (on) "on" else "back"}") { chord(if (on) KeyEvent.KEYCODE_RIGHT_BRACKET else KeyEvent.KEYCODE_LEFT_BRACKET) }
+            }
         }
     }
 }
@@ -111,7 +151,7 @@ class ProbeAnswer : ProbeRowFocus() {
 class ProbeNewPress : ProbeRowFocus() {
     @Test fun probe() {
         open()
-        repeat(14) { n ->
+        repeat(6) { n ->
             raise(n, count = if (n % 2 == 0) 8 else 5)
             chevronPress(false); Thread.sleep(1_200)
             val held = tapBody()

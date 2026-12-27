@@ -58,6 +58,11 @@ open class PressWebView(context: Context, ownLayer: Boolean = false, scrollsInsi
         if (context.getSystemService(AccessibilityManager::class.java)?.isEnabled == true) getAccessibilityNodeProvider()
     }
 
+    override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: android.graphics.Rect?) {
+        probeTrace("page ${if (gainFocus) "takes" else "loses"} focus touch=$isInTouchMode attached=$isAttachedToWindow")
+        super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_UP) {
@@ -80,6 +85,7 @@ fun Modifier.focusLeavesPageOnPress(input: InputModeManager): Modifier = focusPr
     // The interop view's own focus group set its exit first; it runs for every exit this one lets through.
     val exit = onExit
     onExit = {
+        probeTrace("search leaves the page $requestedFocusDirection ${input.inputMode}")
         val searched = when (requestedFocusDirection) {
             FocusDirection.Up, FocusDirection.Down, FocusDirection.Left, FocusDirection.Right -> true
             else -> false
@@ -99,4 +105,10 @@ object WebRenderer {
 
     /** Called on the main thread once a client heard the renderer go. */
     fun gone() { generation += 1 }
+}
+
+/** Diagnostic only (a tmp/ branch): who asked. */
+internal fun probeTrace(words: String) {
+    val stack = Throwable().stackTrace.drop(1).take(90).joinToString(";") { "${it.className.substringAfterLast('.')}.${it.methodName}:${it.lineNumber}" }
+    "$words STACK $stack".chunked(3000).forEachIndexed { i, part -> android.util.Log.i("ROWPROBE", "trace.$i $part") }
 }
