@@ -869,7 +869,7 @@ internal fun CardPage(
     // Its sound clip stops when the card leaves the front, ends or goes.
     LaunchedEffect(shown, card.isPast) { if (!shown || card.isPast) CardSound.stop(card.id) }
     DisposableEffect(card.id) { onDispose { CardSound.stop(card.id) } }
-    ReadsCard(session, card, shown, inReach, settled = atRest && draw.countsAsRead, onRead)
+    ReadsCard(session, card, shown, inReach, settled = atRest, onRead)
 
     // A stopped body's choices use its last reading, the last saved answers, and never call it fresh (docs/android.md, "Home").
     fun submission(): JsonElement = card.submission(reading, fresh = reading != null && drawNow != PhoneCardDraw.Stopped)
