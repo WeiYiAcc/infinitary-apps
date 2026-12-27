@@ -359,6 +359,7 @@ part 4):
   `opensGuides` (`src/core/orchestrator/crewAppCommands.ts`) decides it once at the open, for the prompt and the command alike, and `src/core/prompts/crewGuides.test.ts` checks every setup.
 - **What never moves.**
   A protected sentence stays in the prompt word for word (`docs/testing.md`, "The protected sentences").
+  So do the rules on language, times and computer names (`CREWMATE_WRITING`), since they cover reports, replies, commits and comments as well as cards.
 - **After a fold.**
   The `cards` sentence asks for its guide again once the conversation folds into a summary, since the summary may not hold it.
 
@@ -369,7 +370,7 @@ What belongs to one task rides its messages:
 its evidence,
 temporary and card body folders (`foldersNoteFor`,
 `src/core/orchestrator/promptContext.ts`),
-served on the first turn and again after a fold,
+served on the first turn and again after a fold (with the fold's own line when it lands inside a running turn, `steerFold`),
 a move or a renewed conversation,
 as the computers paragraph is.
 The working copy's instruction file is named without its folder (`projectInstructions`), and Claude's own working-folder block goes in its first message (`excludeDynamicSections`).

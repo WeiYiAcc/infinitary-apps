@@ -353,19 +353,30 @@ export function timeZoneNoteFor(
 
 /**
  * The task's evidence, temporary and card body folders on the computer it
- * runs on (`crewmateFoldersNote`), as a turn of `task` carries them: only when
- * its conversation does not hold them - its first turn, a new conversation, a
- * fold, or a task that moved. An unsafe data reader writes no file, so it is
- * told of none. They are the ones its tools were bound to, so a card's file
+ * runs on (`crewmateFoldersNote`). An unsafe data reader writes no file, so it
+ * is told of none. They are the ones its tools were bound to, so a card's file
  * check and the words name the same folders.
+ */
+export function foldersBlock(
+  core: CrewCore,
+  taskId: string,
+  task: TaskRuntime | undefined,
+): string | undefined {
+  if (core.options.tasks.get(taskId)?.shape?.unsafe_data_reader === true) return undefined;
+  return crewmateFoldersNote(task?.folders ?? core.toolHooks.taskFolders(taskId));
+}
+
+/**
+ * The task's folders (`foldersBlock`) as a turn of `task` carries them: only
+ * when its conversation does not hold them - its first turn, a new
+ * conversation, a fold, or a task that moved.
  */
 export function foldersNoteFor(
   core: CrewCore,
   taskId: string,
   task: TaskRuntime | undefined,
 ): string | undefined {
-  if (core.options.tasks.get(taskId)?.shape?.unsafe_data_reader === true) return undefined;
-  const block = crewmateFoldersNote(task?.folders ?? core.toolHooks.taskFolders(taskId));
+  const block = foldersBlock(core, taskId, task);
   if (!block) return undefined;
   return servesDirections(
     task?.heldFolders,

@@ -130,7 +130,7 @@ const MOMENTS: Record<CrewGuideName, (command: string) => string> = {
   demos: (command) =>
     `Before you record a demo or a sound clip, or when a change shows only over time, run \`${command}\` for the formats and markup a card takes.`,
   evidence: (command) =>
-    `Before you copy, move or delete kept files, read another task's evidence or hand over a deliverable, run \`${command}\` for what each folder keeps and for how long.`,
+    `Before you download files, copy a database, mount a volume, leave anything in a cache, change a temp dir, copy, move or delete kept files, read another task's evidence or hand over a deliverable, run \`${command}\` for what each folder keeps and for how long.`,
   keychain: (command) =>
     `Before any work that runs or tests keychain or signing behavior, run \`${command}\`.`,
   "risk-radar": (command) =>

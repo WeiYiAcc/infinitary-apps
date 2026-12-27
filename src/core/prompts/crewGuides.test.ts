@@ -19,11 +19,13 @@ import {
 
 // Intent: INF-16001's approved plan, answer `rules` ("Move them, with a guard against half
 // fixes"): the rules for writing cards, recording demos, keychain work, evidence and the risk
-// radar move to a guide a builder opens, and no setup loses one. Three rules:
+// radar move to a guide a builder opens, and no setup loses one. Four rules:
 // 1. A crewmate's prompt names a guide it can open, or carries that guide's whole text: never
 //    both, and never neither.
 // 2. A guide a crewmate opens names that task's own folders.
-// 3. A radar section a person edited in their own runbook stays in the prompt as they wrote it.
+// 3. The language, time and computer-name rules cover reports, replies, commits and comments too, so
+//    every prompt carries them once, whichever guides it can open.
+// 4. A radar section a person edited in their own runbook stays in the prompt as they wrote it.
 
 /** Words from the start, the middle and the end of each guide's rules, typed from the text. */
 const RULES: Record<CrewGuideName, string[]> = {
@@ -54,6 +56,13 @@ const RULES: Record<CrewGuideName, string[]> = {
     "One letting such a change merge without asking needs nothing from you",
   ],
 };
+
+const WRITING = [
+  "Write times on cards, replies and reports in the captain's context-named local time zone (9:05 AM), never UTC alone, and the text in their context-named language unless they ask otherwise; quotes keep theirs.",
+  "On cards, replies and reports, name a computer by its own name, never this computer or here,",
+  "A change story is the exception: it is read where the project lives, so it carries no clock time or time zone.",
+  "Commits, pull requests, change stories, code, comments and documents keep the project's own language.",
+];
 
 const BACKENDS: (CrewmateBackend | undefined)[] = [undefined, "pi", "claude", "antigravity"];
 const WORDS: AppToolWordsMode[] = ["tools", "commands"];
@@ -112,6 +121,8 @@ it("names a guide or carries its whole text in every setup, never both and never
                   ...(runbooks ? { runbooks: renderAppToolMentions(runbooks) } : {}),
                 }),
               );
+              for (const rule of WRITING)
+                expect(prompt.split(rule).length - 1, `${rule} opens=${opens}`).toBe(1);
               for (const name of CREW_GUIDE_NAMES) {
                 // A task under no care level reads no radar section, unless a served runbook holds one.
                 if (name === "risk-radar" && procedure?.rigor === "none" && !runbooks) continue;

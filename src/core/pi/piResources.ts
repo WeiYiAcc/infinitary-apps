@@ -25,6 +25,7 @@ import { CREWMATE_INTEGRATIONS_LINE, INFINITARY_COMMAND } from "../integrations"
 import {
   CARD_REPLY,
   CREWMATE_HANDOFF,
+  CREWMATE_WRITING,
   cardReply,
   FIRSTMATE_CARD_AUTHORING,
   FIRSTMATE_HANDOFF,
@@ -516,6 +517,7 @@ The user sees cards and their threads, never a chat of your own. Follow ${appToo
             : []),
         ]
       : [withRadarGuide(runbookText, guides)]),
+    CREWMATE_WRITING,
     crewPassage("cards", guides),
     cardReply(),
     CREWMATE_HANDOFF,
