@@ -79,6 +79,11 @@ export const ANDROID_PARTS = [
   // Each web view the app draws, outside a frosted surface and with no layer of its own: an Android-only device check, as
   // Android's OpenGL renderer is what ends the app there.
   { name: "web-view-frost", test: "com.getinfinitary.app.WebViewUnderFrostTest" },
+  { name: "probe-on", test: "com.getinfinitary.app.journeys.ProbeSwipeOn" },
+  { name: "probe-back", test: "com.getinfinitary.app.journeys.ProbeSwipeBack" },
+  { name: "probe-both", test: "com.getinfinitary.app.journeys.ProbeSwipeOnAndBack" },
+  { name: "probe-chevrons", test: "com.getinfinitary.app.journeys.ProbeChevrons" },
+  { name: "probe-untapped", test: "com.getinfinitary.app.journeys.ProbeUntapped" },
   // The iPhone's join parts (docs/android.md, "The parity ledger"): each joins its own disposable test home through the
   // shared harness `Journey` (android/app/src/androidTest/.../journeys/Journey.kt), so a change to the harness reaches
   // every part and a change to the app reaches them all.
