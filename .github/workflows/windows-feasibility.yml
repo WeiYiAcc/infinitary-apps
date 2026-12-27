@@ -1,0 +1,91 @@
+name: Windows feasibility observations
+
+# Diagnostic only, on a short-lived branch: how a required action's terminal opens on Windows.
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        default: windows-2025
+      parts:
+        default: '["opener","app"]'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-feasibility-${{ github.ref }}-${{ inputs.runner }}
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    name: Manual request · Windows feasibility observations (${{ matrix.part }}, ${{ matrix.version.name }})
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.parts) }}
+        version:
+          - { name: v0.8.19, electron: 43.8.13, electron_sha: 305bc5a79c5f0c67918a6a368a71755c780f6160a679a9dfc815c8aa79c00e52, setup: Infinitary-0.8.19-windows-x64-setup.exe, setup_sha: ae15147926c22e21c527c9726fb72fdf9abd61d307aa5175b615d35642988cc1 }
+          - { name: v0.8.22, electron: 43.10.1, electron_sha: ff9986831bf094c492caa2cfc34c0a8a769841f0973866f23f24388b8041c15a, setup: Infinitary-0.8.22-windows-x64-setup.exe, setup_sha: d5a5d8a1304583644e512a89f70d4d30037a9babf3676f10c511d541c83006ca }
+          - { name: v0.8.23-alpha.283, electron: 43.10.1, electron_sha: ff9986831bf094c492caa2cfc34c0a8a769841f0973866f23f24388b8041c15a, setup: Infinitary-0.8.23-alpha.283-windows-x64-setup.exe, setup_sha: 0b732826a5ba2e55927d59edf608c41bb4d2433c22a1bd6d0826990178822a22 }
+    defaults:
+      run:
+        shell: powershell
+    env:
+      PORTABLE_GIT: https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.1/PortableGit-2.56.1-64-bit.7z.exe
+      PORTABLE_GIT_SHA256: 9dd04a608ceb5f6ab32a73709e0ecb159d211da71b697c45ff81f6dd0c6b49c7
+      CASES: facts,shipped,windows-terminal,console-fallback,fallback-not-detached,fallback-detached-inherit,fallback-not-detached-inherit,fallback-through-conhost,fallback-through-start,detached-exit-7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Electron alone
+        if: ${{ matrix.part == 'opener' }}
+        run: |
+          $ProgressPreference = 'SilentlyContinue'; $zip = "$env:RUNNER_TEMP\electron.zip"
+          Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/electron/electron/releases/download/v${{ matrix.version.electron }}/electron-v${{ matrix.version.electron }}-win32-x64.zip' -OutFile $zip
+          if ((Get-FileHash $zip).Hash.ToLower() -ne '${{ matrix.version.electron_sha }}') { throw 'the Electron download differs from its release' }
+          Expand-Archive $zip "$env:RUNNER_TEMP\electron"
+      - name: Each launch path of the opener
+        if: ${{ matrix.part == 'opener' }}
+        run: Set-ExecutionPolicy -Scope Process Bypass -Force; ./src/core/lab/opener.ps1 -Electron "$env:RUNNER_TEMP\electron\electron.exe" -Bundle "$PWD\src\core\lab\opener-${{ matrix.version.name }}.cjs" -Cases $env:CASES -Out "$env:RUNNER_TEMP\evidence"
+      - name: Git for the app
+        if: ${{ matrix.part == 'app' }}
+        run: |
+          if (Get-Command git.exe -ErrorAction SilentlyContinue) { exit 0 }
+          $ProgressPreference = 'SilentlyContinue'; $archive = "$env:RUNNER_TEMP\PortableGit.7z.exe"
+          Invoke-WebRequest -UseBasicParsing -Uri $env:PORTABLE_GIT -OutFile $archive
+          if ((Get-FileHash $archive).Hash.ToLower() -ne $env:PORTABLE_GIT_SHA256) { throw 'the portable Git download differs from its release' }
+          $dir = "$env:RUNNER_TEMP\job-git"; $p = Start-Process $archive -ArgumentList '-y', "-o$dir" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "the portable Git unpacked with $($p.ExitCode)" }
+          Add-Content $env:GITHUB_PATH "$dir\cmd"; Add-Content $env:GITHUB_PATH "$dir\bin"
+      - name: Install the published app
+        if: ${{ matrix.part == 'app' }}
+        run: |
+          $ProgressPreference = 'SilentlyContinue'; $setup = "$env:RUNNER_TEMP\${{ matrix.version.setup }}"
+          Invoke-WebRequest -UseBasicParsing -Uri "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/releases/download/${{ matrix.version.name }}/${{ matrix.version.setup }}" -OutFile $setup
+          if ((Get-FileHash $setup).Hash.ToLower() -ne '${{ matrix.version.setup_sha }}') { throw 'the installer differs from its release' }
+          $p = Start-Process $setup -ArgumentList '/S' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "the installer ended with $($p.ExitCode)" }
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Infinitary*.exe' | Where-Object { $_.Name -notlike '*ninstall*' } | Select-Object -First 1 -ExpandProperty FullName
+          Write-Host $exe; Add-Content $env:GITHUB_ENV "INFINITARY_INSTALLED_APP=$exe"
+          npm install --no-save --no-package-lock --ignore-scripts --prefix src/core/lab '@playwright/test@1.62.1'
+      - name: Press Run in Terminal on the step's card
+        if: ${{ matrix.part == 'app' }}
+        env:
+          LAB_OUT: ${{ runner.temp }}\evidence
+          LAB_DIR: ${{ github.workspace }}\src\core\lab
+          LAB_DATA: ${{ github.workspace }}\src\core\lab\data-${{ matrix.version.name }}
+          INFINITARY_INSTALLED_EVIDENCE: ${{ runner.temp }}\evidence
+        run: cd src/core/lab; node node_modules/@playwright/test/cli.js test lab-step --workers=1 --reporter=list
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ${{ inputs.runner }}-${{ matrix.part }}-${{ matrix.version.name }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 1
+          if-no-files-found: warn
