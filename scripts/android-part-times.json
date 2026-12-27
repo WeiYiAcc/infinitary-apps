@@ -9,6 +9,7 @@
     "probe-both": 200000,
     "probe-chevrons": 200000,
     "probe-untapped": 200000,
+    "probe-fast": 200000,
     "join-read": 75192,
     "join-activity": 83057,
     "join-away": 159979,

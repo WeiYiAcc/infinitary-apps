@@ -14,8 +14,10 @@ abstract class ProbeRowFocus : Journey() {
     private fun say(words: String) { Log.i("ROWPROBE", words); println("ROWPROBE|${javaClass.simpleName}|$words") }
 
     private fun focus(): String {
+        // resumedActivity switches to the main thread itself, so it is read before this one does.
+        val activity = resumedActivity()
         var name = "none"
-        instrumentation.runOnMainSync { name = resumedActivity()?.currentFocus?.javaClass?.simpleName ?: "none" }
+        instrumentation.runOnMainSync { name = activity?.currentFocus?.javaClass?.simpleName ?: "none" }
         return name
     }
 
@@ -39,13 +41,13 @@ abstract class ProbeRowFocus : Journey() {
         say("tapped at ${place()} focus ${focus()}")
     }
 
-    protected fun swipe(on: Boolean, steps: Int = 12) {
+    protected fun swipe(on: Boolean, steps: Int = 12, rest: Long = 900) {
         val row = device.findObject(By.res("card-row")).visibleBounds
         val y = row.top + row.height() / 2
         val left = row.left + row.width() / 6
         val right = row.right - row.width() / 6
         if (on) device.swipe(right, y, left, y, steps) else device.swipe(left, y, right, y, steps)
-        Thread.sleep(900)
+        Thread.sleep(rest)
         say("swiped ${if (on) "on" else "back"} to ${place()} focus ${focus()}")
     }
 
@@ -80,4 +82,17 @@ class ProbeChevrons : ProbeRowFocus() {
 @RunWith(AndroidJUnit4::class)
 class ProbeUntapped : ProbeRowFocus() {
     @Test fun probe() { openRow(); repeat(8) { swipe(true) }; repeat(8) { swipe(false) }; repeat(4) { chevron(true) }; repeat(4) { chevron(false) } }
+}
+
+@RunWith(AndroidJUnit4::class)
+class ProbeFast : ProbeRowFocus() {
+    @Test fun probe() {
+        openRow()
+        home("big-home-updates")
+        repeat(6) { round ->
+            tapBody(); repeat(4) { swipe(true, steps = 4, rest = 60L + 40 * round) }
+            tapBody(); repeat(4) { swipe(false, steps = 4, rest = 60L + 40 * round) }
+            tapBody(); swipe(true, steps = 4, rest = 80); swipe(false, steps = 4, rest = 80); swipe(true, steps = 4, rest = 80); swipe(true, steps = 4, rest = 80)
+        }
+    }
 }

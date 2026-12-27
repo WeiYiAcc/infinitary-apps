@@ -84,6 +84,7 @@ export const ANDROID_PARTS = [
   { name: "probe-both", test: "com.getinfinitary.app.journeys.ProbeSwipeOnAndBack" },
   { name: "probe-chevrons", test: "com.getinfinitary.app.journeys.ProbeChevrons" },
   { name: "probe-untapped", test: "com.getinfinitary.app.journeys.ProbeUntapped" },
+  { name: "probe-fast", test: "com.getinfinitary.app.journeys.ProbeFast" },
   // The iPhone's join parts (docs/android.md, "The parity ledger"): each joins its own disposable test home through the
   // shared harness `Journey` (android/app/src/androidTest/.../journeys/Journey.kt), so a change to the harness reaches
   // every part and a change to the app reaches them all.
