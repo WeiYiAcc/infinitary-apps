@@ -272,7 +272,7 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
 export const CARD_AUTHORING = renderInstructions(CARD_AUTHORING_PARTS);
 /** A crewmate's cards guide: everything but an answer's preview rules and `CREWMATE_WRITING`. */
 export const CREWMATE_CARD_AUTHORING = renderInstructions(CARD_AUTHORING_PARTS, "crewmate");
-/** The language, time and computer-name rules of all a crewmate writes, in its prompt in every setup. */
+/** The pronoun, language, time and computer-name rules of all a crewmate writes, in its prompt in every setup. */
 export const CREWMATE_WRITING = renderInstructions(CARD_AUTHORING_PARTS, "crewmate-writing");
 /** An answer task's preview rules, served in its answer-shape section. */
 export const ANSWER_CARD_AUTHORING = renderInstructions(CARD_AUTHORING_PARTS, "answer");

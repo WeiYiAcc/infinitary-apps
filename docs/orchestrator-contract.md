@@ -361,7 +361,7 @@ part 4):
   `opensGuides` (`src/core/orchestrator/crewAppCommands.ts`) decides it once at the open, for the prompt and the command alike, and `src/core/prompts/crewGuides.test.ts` checks every setup.
 - **What never moves.**
   A protected sentence stays in the prompt word for word (`docs/testing.md`, "The protected sentences").
-  So do the rules on language, times and computer names (`CREWMATE_WRITING`), since they cover reports, replies, commits and comments as well as cards.
+  So do the rules on pronouns, language, times and computer names (`CREWMATE_WRITING`), since they cover reports, replies, commits and comments as well as cards.
 - **After a fold.**
   The `cards` sentence asks for its guide again once the conversation folds into a summary, since the summary may not hold it.
 

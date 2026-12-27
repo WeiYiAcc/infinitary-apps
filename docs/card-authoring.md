@@ -6,7 +6,8 @@ Each kind lives in `src/core/prompts/cardContract.ts`:
 - **`CARD_AUTHORING`** - what a card IS and how it should look.
   Every persona is served its reader’s text exactly once,
   the first mate in its prompt (`buildFirstmateSystemPrompt`) and a crewmate in its `cards` guide and,
-  for the rules on language,
+  for the rules on pronouns,
+  language,
   times and computer names,
   its prompt (`CREWMATE_WRITING`),
   and no descriptor repeats a sentence of it.

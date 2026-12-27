@@ -23,7 +23,7 @@ import {
 // 1. A crewmate's prompt names a guide it can open, or carries that guide's whole text: never
 //    both, and never neither.
 // 2. A guide a crewmate opens names that task's own folders.
-// 3. The language, time and computer-name rules cover reports, replies, commits and comments too, so
+// 3. The pronoun, language, time and computer-name rules cover reports, replies, commits and comments too, so
 //    every prompt carries them once, whichever guides it can open.
 // 4. A radar section a person edited in their own runbook stays in the prompt as they wrote it.
 
@@ -58,8 +58,9 @@ const RULES: Record<CrewGuideName, string[]> = {
 };
 
 const WRITING = [
+  "Say they for any person, the captain included, whose pronouns are not stated",
   "Write times on cards, replies and reports in the captain's context-named local time zone (9:05 AM), never UTC alone, and the text in their context-named language unless they ask otherwise; quotes keep theirs.",
-  "On cards, replies and reports, name a computer by its own name, never this computer or here,",
+  "Name a computer there by its own name, never this computer or here,",
   "A change story is the exception: it is read where the project lives, so it carries no clock time or time zone.",
   "Commits, pull requests, change stories, code, comments and documents keep the project's own language.",
 ];
