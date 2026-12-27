@@ -3,13 +3,13 @@ import { seedTask } from "@core/tasks/seedTask";
 import { clearPhoneCards } from "./phoneCrewCards";
 
 /** Diagnostic only (a tmp/ branch): a row of decisions, and one update that changes several of them at once. */
-type Berth = { taskId: string; title: string; cardId: string; version: number; story: string };
+type Berth = { taskId: string; title: string; cardId: string; version: number; story: string; lines: number };
 let berths: Berth[] = [];
 
 function put(core: Core, berth: Berth) {
   const cards = core.services.supervisor.cards;
   const lines = Array.from(
-    { length: 5 },
+    { length: berth.lines },
     (_, line) => `<p>Berth note ${line + 1}, version ${berth.version}: the northern entrance was sounded at low water and the chart shows each depth beside its buoy.</p>`,
   ).join("\n");
   const id = cards.emitCrewmateCard(
@@ -32,7 +32,7 @@ function put(core: Core, berth: Berth) {
 }
 
 export async function raiseProbeCards(core: Core, said: string) {
-  const { round, count } = JSON.parse(said) as { round: string; count: number };
+  const { round, count, lines } = JSON.parse(said) as { round: string; count: number; lines: number };
   await clearPhoneCards(core);
   berths = [];
   for (let n = 0; n < count; n++) {
@@ -41,7 +41,7 @@ export async function raiseProbeCards(core: Core, said: string) {
       title: `Berth ${round} ${n}`,
       status: "idle",
     });
-    const berth: Berth = { taskId: task.id, title: `Berth ${round} ${n}`, cardId: "", version: 1, story: `berth-${round}-${n}` };
+    const berth: Berth = { taskId: task.id, title: `Berth ${round} ${n}`, cardId: "", version: 1, story: `berth-${round}-${n}`, lines };
     berth.cardId = put(core, berth);
     berths.push(berth);
   }

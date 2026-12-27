@@ -84,6 +84,9 @@ export const ANDROID_PARTS = [
   { name: "probe-swiping", test: "com.getinfinitary.app.journeys.ProbeRevisedWhileSwiping" },
   { name: "probe-two", test: "com.getinfinitary.app.journeys.ProbeSwipeTwo" },
   { name: "probe-both", test: "com.getinfinitary.app.journeys.ProbeReviseAndLeave" },
+  { name: "probe-new", test: "com.getinfinitary.app.journeys.ProbeNewPress" },
+  { name: "probe-round", test: "com.getinfinitary.app.journeys.ProbeRound" },
+  { name: "probe-pick", test: "com.getinfinitary.app.journeys.ProbePick" },
   { name: "probe-revised", test: "com.getinfinitary.app.journeys.ProbeRevisedStill" },
   // The iPhone's join parts (docs/android.md, "The parity ledger"): each joins its own disposable test home through the
   // shared harness `Journey` (android/app/src/androidTest/.../journeys/Journey.kt), so a change to the harness reaches

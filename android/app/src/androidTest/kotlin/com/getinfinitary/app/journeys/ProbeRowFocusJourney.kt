@@ -30,8 +30,8 @@ abstract class ProbeRowFocus : CardLayoutJourney() {
         say("memoryClass $memory")
     }
 
-    protected fun raise(round: Int, count: Int = 8): List<String> {
-        val titles = home("probe-focus", body = """{"round":"${javaClass.simpleName}$round","count":$count}""").getJSONArray("titles")
+    protected fun raise(round: Int, count: Int = 8, lines: Int = 5): List<String> {
+        val titles = home("probe-focus", body = """{"round":"${javaClass.simpleName}$round","count":$count,"lines":$lines}""").getJSONArray("titles")
         val all = (0 until titles.length()).map { titles.getString(it) }
         CardNodes.waitUntil(20_000) { place()?.endsWith(" $count") == true && title() in all }
         Thread.sleep(1_500)
@@ -91,18 +91,70 @@ class ProbeStillLast : ProbeRowFocus() {
     }
 }
 
-/** The ordinary answer: a pick in the card's body, then a choice, and the row moves on. */
+/** The ordinary answer: a tap in the card's body, then a choice, and the row moves on, from its last card and its first. */
 @RunWith(AndroidJUnit4::class)
 class ProbeAnswer : ProbeRowFocus() {
     @Test fun probe() {
         open()
-        repeat(4) { set ->
-            raise(set)
-            repeat(6) { n ->
+        repeat(12) { n ->
+            raise(n, lines = 1)
+            if (n % 3 != 2) { chevronPress(false); Thread.sleep(1_200) }
+            val held = tapBody()
+            val press = device.findObject(By.res("card-action-later"))
+            round(n, "at ${place()} shown ${title()} focus $held; Not now ${press != null}") { runCatching { press?.click() }.onFailure { say("no press $it") } }
+        }
+    }
+}
+
+/** A tap in the last card's body, then the row's own New, which turns to the first new card, six cards back. */
+@RunWith(AndroidJUnit4::class)
+class ProbeNewPress : ProbeRowFocus() {
+    @Test fun probe() {
+        open()
+        repeat(14) { n ->
+            raise(n, count = if (n % 2 == 0) 8 else 5)
+            chevronPress(false); Thread.sleep(1_200)
+            val held = tapBody()
+            val press = device.findObject(By.res("card-new"))
+            round(n, "at ${place()} shown ${title()} focus $held; New ${press != null}") { runCatching { press?.click() }.onFailure { say("no press $it") } }
+        }
+    }
+}
+
+/** A tap in the last card's body, then the chevron past the end, which goes round to the first card; then back again. */
+@RunWith(AndroidJUnit4::class)
+class ProbeRound : ProbeRowFocus() {
+    @Test fun probe() {
+        open()
+        repeat(6) { set ->
+            raise(set, count = if (set % 2 == 0) 8 else 5)
+            repeat(4) { n ->
+                if (n == 0) { chevronPress(false); Thread.sleep(1_200) }
                 val held = tapBody()
-                val before = place()
-                val press = device.findObject(By.res("card-action-later"))
-                round(set * 10 + n, "at $before shown ${title()} focus $held; Not now ${press != null}") { runCatching { press?.click() } }
+                val on = n % 2 == 0
+                round(set * 10 + n, "at ${place()} shown ${title()} focus $held; round the end ${if (on) "on" else "back"}") { chevronPress(on) }
+            }
+        }
+    }
+}
+
+/** A tap in a card's body, then a pick of a far card from the count's menu. */
+@RunWith(AndroidJUnit4::class)
+class ProbePick : ProbeRowFocus() {
+    @Test fun probe() {
+        open()
+        repeat(6) { set ->
+            val all = raise(set)
+            repeat(4) { n ->
+                val held = tapBody()
+                val to = if (n % 2 == 0) all[6] else all[1]
+                round(set * 10 + n, "at ${place()} shown ${title()} focus $held; picked $to") {
+                    device.findObject(By.res("card-pager-count"))?.click()
+                    Thread.sleep(700)
+                    val row = device.findObjects(By.text(to)).lastOrNull()
+                    if (row == null) say("no row $to")
+                    row?.click()
+                }
             }
         }
     }
