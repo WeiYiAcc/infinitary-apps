@@ -11679,7 +11679,9 @@
     <string name="viewPillControlOff">This computer takes work for your first mate on %1$s. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$s.</string>
     <string name="viewPillNewer">%1$s has a newer Infinitary. Update Infinitary on this computer to make changes.</string>
     <string name="viewPillNewerHears">%1$s has a newer Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary on this computer is updated.</string>
+    <string name="viewPillNoControl">This computer cannot control your first mate on %1$s. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$s.</string>
     <string name="viewPillOlderHears">%1$s has an older Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary there is updated.</string>
+    <string name="viewPillWorkStarting">This computer is getting ready to take work for your first mate on %1$s. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$s.</string>
     <string name="viewReturnPasteLabel">The address your browser ended on after %1$s</string>
     <string name="viewReturnPasteLead">Approve on %1$s\'s page. Your browser then ends on a page that cannot be reached. Copy that page\'s address and paste it here.</string>
     <string name="viewReturnPastePlaceholder">paste the address</string>

@@ -11314,7 +11314,9 @@
     <string name="viewPillControlOff">這部電腦為 %1$s 上的大副接工作，但不能控制它。要從這裡控制，請在 %1$s 的「設定 → 裝置」中為這部電腦開啟「可以控制你的大副」。</string>
     <string name="viewPillNewer">%1$s 上的 Infinitary 版本較新。請更新這部電腦上的 Infinitary 後再進行變更。</string>
     <string name="viewPillNewerHears">%1$s 上的 Infinitary 較新。你的大副仍能收到你的訊息，在這台電腦上更新 Infinitary 後按鈕就會回來。</string>
+    <string name="viewPillNoControl">這部電腦不能控制 %1$s 上的大副。要從這裡控制，請在 %1$s 的「設定 → 裝置」中為這部電腦開啟「可以控制你的大副」。</string>
     <string name="viewPillOlderHears">%1$s 上的 Infinitary 較舊。你的大副仍能收到你的訊息，在那裡更新 Infinitary 後按鈕就會回來。</string>
+    <string name="viewPillWorkStarting">這部電腦正在準備為 %1$s 上的大副接工作，但不能控制它。要從這裡控制，請在 %1$s 的「設定 → 裝置」中為這部電腦開啟「可以控制你的大副」。</string>
     <string name="viewReturnPasteLabel">%1$s 之後你的瀏覽器停留的網址</string>
     <string name="viewReturnPasteLead">請在 %1$s 的頁面上核准。接著你的瀏覽器會停在一個無法連上的頁面。請複製該頁面的網址，貼到這裡。</string>
     <string name="viewReturnPastePlaceholder">貼上網址</string>

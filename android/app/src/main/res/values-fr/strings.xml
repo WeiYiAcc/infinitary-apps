@@ -12044,7 +12044,9 @@
     <string name="viewPillControlOff">Cet ordinateur prend du travail pour votre second sur %1$s. Il ne peut pas le contrôler. Pour le contrôler d’ici, activez Peut contrôler votre second pour cet ordinateur dans Réglages → Appareils sur %1$s.</string>
     <string name="viewPillNewer">%1$s utilise une version plus récente d’Infinitary. Mettez Infinitary à jour sur cet ordinateur pour apporter des modifications.</string>
     <string name="viewPillNewerHears">%1$s a un Infinitary plus récent. Votre second entend toujours vos messages, et les boutons reviennent une fois Infinitary mis à jour sur cet ordinateur.</string>
+    <string name="viewPillNoControl">Cet ordinateur ne peut pas contrôler votre second sur %1$s. Pour le contrôler d’ici, activez Peut contrôler votre second pour cet ordinateur dans Réglages → Appareils sur %1$s.</string>
     <string name="viewPillOlderHears">%1$s a un Infinitary plus ancien. Votre second entend toujours vos messages, et les boutons reviennent une fois Infinitary mis à jour là-bas.</string>
+    <string name="viewPillWorkStarting">Cet ordinateur se prépare à prendre du travail pour votre second sur %1$s. Il ne peut pas le contrôler. Pour le contrôler d’ici, activez Peut contrôler votre second pour cet ordinateur dans Réglages → Appareils sur %1$s.</string>
     <string name="viewReturnPasteLabel">L’adresse où votre navigateur s’est arrêté après %1$s</string>
     <string name="viewReturnPasteLead">Approuvez sur la page de %1$s. Votre navigateur s’arrête ensuite sur une page inaccessible. Copiez l’adresse de cette page et collez-la ici.</string>
     <string name="viewReturnPastePlaceholder">collez l’adresse</string>

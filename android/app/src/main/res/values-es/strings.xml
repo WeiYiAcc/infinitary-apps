@@ -12044,7 +12044,9 @@
     <string name="viewPillControlOff">Esta computadora acepta trabajo para tu primer oficial en %1$s. No puede controlarlo. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en %1$s.</string>
     <string name="viewPillNewer">%1$s tiene una versión más reciente de Infinitary. Actualiza Infinitary en esta computadora para hacer cambios.</string>
     <string name="viewPillNewerHears">%1$s tiene un Infinitary más reciente. Tu primer oficial sigue escuchando tus mensajes, y los botones vuelven cuando se actualice Infinitary en esta computadora.</string>
+    <string name="viewPillNoControl">Esta computadora no puede controlar a tu primer oficial en %1$s. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en %1$s.</string>
     <string name="viewPillOlderHears">%1$s tiene un Infinitary más antiguo. Tu primer oficial sigue escuchando tus mensajes, y los botones vuelven cuando se actualice Infinitary allí.</string>
+    <string name="viewPillWorkStarting">Esta computadora se está preparando para aceptar trabajo para tu primer oficial en %1$s. No puede controlarlo. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en %1$s.</string>
     <string name="viewReturnPasteLabel">La dirección en la que terminó tu navegador después de %1$s</string>
     <string name="viewReturnPasteLead">Aprueba en la página de %1$s. Tu navegador terminará en una página a la que no se puede llegar. Copia la dirección de esa página y pégala aquí.</string>
     <string name="viewReturnPastePlaceholder">pega la dirección</string>

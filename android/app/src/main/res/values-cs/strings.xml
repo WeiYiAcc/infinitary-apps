@@ -12409,7 +12409,9 @@
     <string name="viewPillControlOff">Tento počítač přijímá práci pro vašeho prvního důstojníka na počítači %1$s. Ovládat ho nemůže. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači %1$s.</string>
     <string name="viewPillNewer">Počítač %1$s má novější Infinitary. Pro provádění změn aktualizujte Infinitary na tomto počítači.</string>
     <string name="viewPillNewerHears">Počítač %1$s má novější Infinitary. Váš první důstojník vaše zprávy dál slyší a tlačítka se vrátí, jakmile se Infinitary na tomto počítači aktualizuje.</string>
+    <string name="viewPillNoControl">Tento počítač nemůže ovládat vašeho prvního důstojníka na počítači %1$s. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači %1$s.</string>
     <string name="viewPillOlderHears">Počítač %1$s má starší Infinitary. Váš první důstojník vaše zprávy dál slyší a tlačítka se vrátí, jakmile se Infinitary na něm aktualizuje.</string>
+    <string name="viewPillWorkStarting">Tento počítač se připravuje přijímat práci pro vašeho prvního důstojníka na počítači %1$s. Ovládat ho nemůže. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači %1$s.</string>
     <string name="viewReturnPasteLabel">Adresa, na které váš prohlížeč skončil po přihlášení ke službě %1$s</string>
     <string name="viewReturnPasteLead">Schvalte přístup na stránce služby %1$s. Váš prohlížeč pak skončí na stránce, která není dostupná. Zkopírujte adresu té stránky a vložte ji sem.</string>
     <string name="viewReturnPastePlaceholder">vložte adresu</string>

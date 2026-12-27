@@ -353290,6 +353290,42 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `${name} has a newer Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary on this computer is updated.`;
   }
+  function viewPillNoControl(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع هذا الحاسوب التحكم في نائب القبطان على ${name}. للتحكم فيه من هنا، فعّل يمكنه التحكم في نائب القبطان لهذا الحاسوب من الإعدادات ← الأجهزة على ${name}.`;
+      case "cs":
+        return `Tento počítač nemůže ovládat vašeho prvního důstojníka na počítači ${name}. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači ${name}.`;
+      case "de":
+        return `Dieser Computer kann deinen ersten Offizier auf ${name} nicht steuern. Um ihn von hier zu steuern, schalte auf ${name} unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.`;
+      case "es":
+        return `Esta computadora no puede controlar a tu primer oficial en ${name}. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en ${name}.`;
+      case "fr":
+        return `Cet ordinateur ne peut pas contrôler votre second sur ${name}. Pour le contrôler d’ici, activez Peut contrôler votre second pour cet ordinateur dans Réglages → Appareils sur ${name}.`;
+      case "ja":
+        return `このコンピューターからは ${name} の一等航海士を操作できません。ここから操作するには、${name} の「設定 → デバイス」でこのコンピューターの「一等航海士を操作できる」をオンにしてください。`;
+      case "ko":
+        return `이 컴퓨터는 ${name}의 일등항해사를 조작할 수 없어요. 여기서 조작하려면 ${name}의 설정 → 기기에서 이 컴퓨터의 일등항해사를 조작할 수 있음을 켜세요.`;
+      case "pl":
+        return `Ten komputer nie może sterować twoim pierwszym oficerem na komputerze ${name}. Aby sterować nim stąd, włącz dla tego komputera „Może sterować twoim pierwszym oficerem” w sekcji Ustawienia → Urządzenia na komputerze ${name}.`;
+      case "pt-BR":
+        return `Este computador não pode controlar seu imediato em ${name}. Para controlá-lo daqui, ative Pode controlar seu imediato para este computador em Ajustes → Dispositivos em ${name}.`;
+      case "ru":
+        return `Этот компьютер не может управлять вашим старпомом на компьютере ${name}. Чтобы управлять им отсюда, включите для этого компьютера «Может управлять вашим старпомом» в разделе Настройки → Устройства на компьютере ${name}.`;
+      case "vi":
+        return `Máy tính này không điều khiển được thuyền phó của bạn trên ${name}. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên ${name}.`;
+      case "zh-Hans":
+        return `这台电脑不能控制 ${name} 上的大副。要从这里控制，请在 ${name} 的“设置 → 设备”中为这台电脑打开“可以控制你的大副”。`;
+      case "zh-Hant":
+        return `這部電腦不能控制 ${name} 上的大副。要從這裡控制，請在 ${name} 的「設定 → 裝置」中為這部電腦開啟「可以控制你的大副」。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé öñ ${name}. Ţö çöñţŕöļ îţ ƒŕöɱ ĥéŕé, ţûŕñ öñ Çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé ƒöŕ ţĥîš çöɱþûţéŕ îñ Šéţţîñĝš → Ðéṽîçéš öñ ${name}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer cannot control your first mate on ‬${name}‮. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on ‬${name}‮.‬`;
+    }
+    return `This computer cannot control your first mate on ${name}. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on ${name}.`;
+  }
   function viewPillOlderHears(input) {
     const name = input.name;
     switch (currentLanguage()) {
@@ -353325,6 +353361,42 @@ var PhoneCardCatalog = (function(exports) {
         return `${name}‮ has an older Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary there is updated.‬`;
     }
     return `${name} has an older Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary there is updated.`;
+  }
+  function viewPillWorkStarting(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يستعد هذا الحاسوب لأخذ العمل لنائب القبطان على ${name}، لكنه لا يستطيع التحكم فيه. للتحكم فيه من هنا، فعّل يمكنه التحكم في نائب القبطان لهذا الحاسوب من الإعدادات ← الأجهزة على ${name}.`;
+      case "cs":
+        return `Tento počítač se připravuje přijímat práci pro vašeho prvního důstojníka na počítači ${name}. Ovládat ho nemůže. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači ${name}.`;
+      case "de":
+        return `Dieser Computer bereitet sich darauf vor, Arbeit für deinen ersten Offizier auf ${name} zu übernehmen. Er kann ihn nicht steuern. Um ihn von hier zu steuern, schalte auf ${name} unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.`;
+      case "es":
+        return `Esta computadora se está preparando para aceptar trabajo para tu primer oficial en ${name}. No puede controlarlo. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en ${name}.`;
+      case "fr":
+        return `Cet ordinateur se prépare à prendre du travail pour votre second sur ${name}. Il ne peut pas le contrôler. Pour le contrôler d’ici, activez Peut contrôler votre second pour cet ordinateur dans Réglages → Appareils sur ${name}.`;
+      case "ja":
+        return `このコンピューターは ${name} の一等航海士のために作業を引き受ける準備をしています。操作はできません。ここから操作するには、${name} の「設定 → デバイス」でこのコンピューターの「一等航海士を操作できる」をオンにしてください。`;
+      case "ko":
+        return `이 컴퓨터는 ${name}의 일등항해사를 위해 작업을 맡을 준비를 하고 있어요. 조작은 할 수 없어요. 여기서 조작하려면 ${name}의 설정 → 기기에서 이 컴퓨터의 일등항해사를 조작할 수 있음을 켜세요.`;
+      case "pl":
+        return `Ten komputer przygotowuje się do przyjmowania pracy dla twojego pierwszego oficera na komputerze ${name}. Nie może nim sterować. Aby sterować nim stąd, włącz dla tego komputera „Może sterować twoim pierwszym oficerem” w sekcji Ustawienia → Urządzenia na komputerze ${name}.`;
+      case "pt-BR":
+        return `Este computador está se preparando para aceitar trabalho para seu imediato em ${name}. Ele não pode controlá-lo. Para controlá-lo daqui, ative Pode controlar seu imediato para este computador em Ajustes → Dispositivos em ${name}.`;
+      case "ru":
+        return `Этот компьютер готовится брать задачи для вашего старпома на компьютере ${name}, но не может им управлять. Чтобы управлять им отсюда, включите для этого компьютера «Может управлять вашим старпомом» в разделе Настройки → Устройства на компьютере ${name}.`;
+      case "vi":
+        return `Máy tính này đang chuẩn bị nhận công việc cho thuyền phó của bạn trên ${name}. Máy không điều khiển được thuyền phó. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên ${name}.`;
+      case "zh-Hans":
+        return `这台电脑正在准备为 ${name} 上的大副接工作，但不能控制它。要从这里控制，请在 ${name} 的“设置 → 设备”中为这台电脑打开“可以控制你的大副”。`;
+      case "zh-Hant":
+        return `這部電腦正在準備為 ${name} 上的大副接工作，但不能控制它。要從這裡控制，請在 ${name} 的「設定 → 裝置」中為這部電腦開啟「可以控制你的大副」。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ îš ĝéţţîñĝ ŕéáðý ţö ţáķé ŵöŕķ ƒöŕ ýöûŕ ƒîŕšţ ɱáţé öñ ${name}. Îţ çáññöţ çöñţŕöļ îţ. Ţö çöñţŕöļ îţ ƒŕöɱ ĥéŕé, ţûŕñ öñ Çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé ƒöŕ ţĥîš çöɱþûţéŕ îñ Šéţţîñĝš → Ðéṽîçéš öñ ${name}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer is getting ready to take work for your first mate on ‬${name}‮. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on ‬${name}‮.‬`;
+    }
+    return `This computer is getting ready to take work for your first mate on ${name}. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on ${name}.`;
   }
   function viewReturnPasteLabel(input) {
     const name = input.name;
@@ -365968,7 +366040,9 @@ var PhoneCardCatalog = (function(exports) {
     viewPillControlOff,
     viewPillNewer,
     viewPillNewerHears,
+    viewPillNoControl,
     viewPillOlderHears,
+    viewPillWorkStarting,
     viewReturnPasteLabel,
     viewReturnPasteLead,
     viewReturnPastePlaceholder,
@@ -375251,7 +375325,9 @@ var PhoneCardCatalog = (function(exports) {
     "viewPillControlOff": ["name"],
     "viewPillNewer": ["name"],
     "viewPillNewerHears": ["name"],
+    "viewPillNoControl": ["name"],
     "viewPillOlderHears": ["name"],
+    "viewPillWorkStarting": ["name"],
     "viewReturnPasteLabel": ["name"],
     "viewReturnPasteLead": ["name"],
     "viewReturnPastePlaceholder": [],
@@ -384539,7 +384615,9 @@ var PhoneCardCatalog = (function(exports) {
     viewPillControlOff,
     viewPillNewer,
     viewPillNewerHears,
+    viewPillNoControl,
     viewPillOlderHears,
+    viewPillWorkStarting,
     viewReturnPasteLabel,
     viewReturnPasteLead,
     viewReturnPastePlaceholder,
