@@ -50,7 +50,7 @@ export type ReachedTool = { tool: string; params: Record<string, unknown>; outpu
 
 // i18n-exempt: served to the evaluated crew in English
 const DESCRIPTION =
-  "Run a command line in this task's shell. In this evaluation the shell runs only the task commands your instructions name, several on one line joined by ; or && as a shell runs them: it has no pipes, variables or other programs. Its only files are those you write in the folders your instructions name, with mkdir -p and cat > FILE <<'EOF' ... EOF; cat FILE prints one back. Pass other long text inline in quotes, or as \"$(cat <<'EOF' ... EOF)\".";
+  "Run a command line in this task's shell. In this evaluation the shell runs only the task commands your instructions name, several on one line joined by ; or && as a shell runs them: it has no pipes, variables or other programs. Its only files are those you write in the folders your messages name, with mkdir -p and cat > FILE <<'EOF' ... EOF; cat FILE prints one back. Pass other long text inline in quotes, or as \"$(cat <<'EOF' ... EOF)\".";
 
 /** The stand-in's input on a seat whose own client brings no shell tool to copy. */
 const PLAIN_INPUT = Type.Object({

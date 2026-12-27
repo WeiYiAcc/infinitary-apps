@@ -1181,7 +1181,7 @@ The home's `CrewSupervisor` delegates adoption, reopen and lane recovery to `Cre
   It never writes the recovery copy or rewrites historical words.
   A completion record is written only after every record succeeds; a failed or interrupted migration is safe to run again.
   Pi resume tokens select a record within this task's current sessions folder, so a path the home saved before an update cannot reopen the recovery copy.
-  The home writes fresh instructions with the folders the current roster names, without a browser-command sentence swap or a moved-folder notice.
+  The home writes fresh instructions, and the crewmate's messages name the folders the current roster gives, without a browser-command sentence swap or a moved-folder notice.
   Both home and work computer must speak the same protocol major before work resumes.
 - **Loaded only with work.**
   The conversations' code is its own chunk, loaded when a home opens one or one from an earlier run is still on disk, so a computer that is never given work never loads a model's code.

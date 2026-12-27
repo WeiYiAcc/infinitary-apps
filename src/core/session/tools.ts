@@ -462,7 +462,7 @@ export type CrewmateToolDelegate = {
   cardBodiesDir?: string;
   /**
    * This task's evidence folder (`crewmates/<taskId>/evidence`), named in the
-   * crewmate's instructions; a card may name a picture inside it by absolute
+   * crewmate's messages; a card may name a picture inside it by absolute
    * path.
    */
   evidenceDir?: string;

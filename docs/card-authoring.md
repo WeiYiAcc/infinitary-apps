@@ -1798,7 +1798,7 @@ If a later landing belongs to no task, the continuation may ask once for that ou
 ## Editable card body files (contract v4.49)
 
 Crewmates are asked to write every card body as a UTF-8 HTML file in `crewmates/<taskId>/card-bodies/`, beside the evidence folder and outside the working copy.
-The host names this folder in both runtimes' instructions.
+The host names this folder in the crewmate's messages on every runtime.
 `emit_card` takes exactly one of `body_file` or inline `body`; inline bodies are still accepted.
 `body_file` may be absolute or relative to that task's body folder.
 Real paths (including symlinks) must stay inside it, and the file must be regular and UTF-8.

@@ -53,7 +53,7 @@ import {
 } from "./crewSession";
 
 it.each(["pi", "claude"] as const)(
-  "a %s session carries the editable body folder to its instructions and tools",
+  "a %s session's instructions keep the card body folder's rule without its path, and its tools read that folder",
   async (backend) => {
     const root = scratchDir("crew-card-file-");
     const paths = appPathsFor(root);
