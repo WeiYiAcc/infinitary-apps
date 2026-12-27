@@ -55,6 +55,7 @@ class CardsNewJourney : CardLayoutJourney() {
         // every new card it comes back to that one, then goes away.
         home("hold-card-action", body = """{"channel":"inf:cards:typeface"}""")
         val passed = newCards(round = 3, slowFirst = true)
+        Thread.sleep(8_000)
         pressNew(passed.take(2), listOf("3 new"))
         home("release-card-action")
         pressNew(passed.drop(1), listOf("2 new", "1 new"))

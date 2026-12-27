@@ -46,6 +46,7 @@ extension PhoneJourney {
         // every new card it comes back to that one, then goes away.
         _ = try await home("hold-card-action", body: #"{"channel":"inf:cards:typeface"}"#)
         let passed = try await newCards(round: 3, slowFirst: true)
+        try await Task.sleep(for: .seconds(8))
         try await pressNew(Array(passed.prefix(2)), counts: ["3 new"], fresh: fresh)
         // The passed card now stands beside the shown one, and the next press waits for the bodies there to draw.
         _ = try await home("release-card-action")
