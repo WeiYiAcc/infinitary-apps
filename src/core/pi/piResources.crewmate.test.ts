@@ -353,7 +353,7 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     // prompt, so 45 tasks started over 61 times on Dec 13. The list now
     // rides a turn, so the prompt a Claude conversation is stamped with
     // is the same whatever computers are listed.
-    const prompt = (computers?: Parameters<typeof buildCrewmateSystemPrompt>[6]) =>
+    const prompt = (computers?: Parameters<typeof buildCrewmateSystemPrompt>[4]) =>
       buildCrewmateSystemPrompt("claude", undefined, false, undefined, computers);
     const one = prompt({ workers: [{ name: "Kun's Mac mini" }] });
     expect(one).not.toContain("The captain's computers");
