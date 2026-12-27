@@ -41,7 +41,7 @@ export async function raiseProbeCards(core: Core, said: string) {
       title: `Berth ${round} ${n}`,
       status: "idle",
     });
-    const berth: Berth = { taskId: task.id, title: `Berth ${round} ${n}`, cardId: "", version: 1, story: `berth-${round}-${n}`, lines };
+    const berth: Berth = { taskId: task.id, title: `Berth ${round} ${n}`, cardId: "", version: 1, story: `berth-${round}-${n}`.toLowerCase(), lines };
     berth.cardId = put(core, berth);
     berths.push(berth);
   }
@@ -63,8 +63,8 @@ export async function changeProbeCards(core: Core, said: string) {
     if (berth) await core.dispatch("inf:cards:close", [berth.cardId]);
   }
   if (arrive) {
-    const task = seedTask(core.services.tasks, { id: `probe-${arrive}`, title: `Berth ${arrive}`, status: "idle" });
-    const berth: Berth = { taskId: task.id, title: `Berth ${arrive}`, cardId: "", version: 1, story: `berth-${arrive}`, lines: 5 };
+    const task = seedTask(core.services.tasks, { id: `probe-new-${arrive}`, title: `Berth ${arrive}`, status: "idle" });
+    const berth: Berth = { taskId: task.id, title: `Berth ${arrive}`, cardId: "", version: 1, story: `berth-new-${arrive}`.toLowerCase(), lines: 5 };
     berth.cardId = put(core, berth);
     berths.push(berth);
   }

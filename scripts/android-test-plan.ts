@@ -79,6 +79,10 @@ export const ANDROID_PARTS = [
   // Each web view the app draws, outside a frosted surface and with no layer of its own: an Android-only device check, as
   // Android's OpenGL renderer is what ends the app there.
   { name: "web-view-frost", test: "com.getinfinitary.app.WebViewUnderFrostTest" },
+  { name: "probe-busy-one-arrives", test: "com.getinfinitary.app.journeys.ProbeBusyOneArrives" },
+  { name: "probe-busy-one-leaves", test: "com.getinfinitary.app.journeys.ProbeBusyOneLeaves" },
+  { name: "probe-busy-all-arrives", test: "com.getinfinitary.app.journeys.ProbeBusyAllArrives" },
+  { name: "probe-busy-all-leaves", test: "com.getinfinitary.app.journeys.ProbeBusyAllLeaves" },
   { name: "probe-still", test: "com.getinfinitary.app.journeys.ProbeStillLast" },
   { name: "probe-answer", test: "com.getinfinitary.app.journeys.ProbeAnswer" },
   { name: "probe-swiping", test: "com.getinfinitary.app.journeys.ProbeRevisedWhileSwiping" },

@@ -298,3 +298,60 @@ abstract class ProbeTurnUpdate(private val part: Int) : ProbeRowFocus() {
 @RunWith(AndroidJUnit4::class) class ProbeTurnUpdate1 : ProbeTurnUpdate(1)
 @RunWith(AndroidJUnit4::class) class ProbeTurnUpdate2 : ProbeTurnUpdate(2)
 @RunWith(AndroidJUnit4::class) class ProbeTurnUpdate3 : ProbeTurnUpdate(3)
+
+/**
+ * One update lands with a turn from a tapped card. The app's main thread is held twice: while the update's frame reaches
+ * the phone, then while it is read, so the finger's lift on the arrow and the update are applied one after the other.
+ */
+abstract class ProbeBusy(private val revisesAll: Boolean, private val arrives: Boolean) : ProbeRowFocus() {
+    @Test fun probe() {
+        open()
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        repeat(10) { n ->
+            val all = raise(n, count = 6)
+            chevronPress(true)
+            Thread.sleep(1_500)
+            val held = tapBody()
+            val shown = title()
+            val liftFirst = n % 2 == 0
+            val arrow = CardNodes.bounds(instrumentation, "card-pager") ?: error("no pager")
+            val decor = resumedActivity()!!.window.decorView
+            val at = IntArray(2)
+            decor.getLocationOnScreen(at)
+            val x = (arrow.left + arrow.width() / 8 - at[0]).toFloat()
+            val y = (arrow.centerY() - at[1]).toFloat()
+            var began = 0L
+            fun touch(action: Int) {
+                val event = android.view.MotionEvent.obtain(began, android.os.SystemClock.uptimeMillis(), action, x, y, 0)
+                event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                decor.dispatchTouchEvent(event)
+                event.recycle()
+            }
+            round(n, "at ${place()} shown $shown focus $held; ${if (revisesAll) "all" else "it"} revised, ${if (arrives) "one arrives" else "another leaves"}, ${if (liftFirst) "turn first" else "update first"}") {
+                instrumentation.runOnMainSync {
+                    thread {
+                        change(
+                            revise = if (revisesAll) all else listOf(shown),
+                            close = if (arrives) emptyList() else listOf(all.first { it != shown && it != all[0] && it != all[1] }),
+                            arrive = "${javaClass.simpleName}$n".takeIf { arrives },
+                        )
+                    }.join()
+                    Thread.sleep(400)
+                    main.post {
+                        began = android.os.SystemClock.uptimeMillis()
+                        touch(android.view.MotionEvent.ACTION_DOWN)
+                        Thread.sleep(300)
+                        val lift = Runnable { say("lifts with focus in ${decor.findFocus()?.javaClass?.simpleName}"); touch(android.view.MotionEvent.ACTION_UP) }
+                        if (liftFirst) lift.run() else main.post(lift)
+                    }
+                }
+            }
+            say("round $n row ${place()} shown ${title()}")
+        }
+    }
+}
+
+@RunWith(AndroidJUnit4::class) class ProbeBusyOneArrives : ProbeBusy(revisesAll = false, arrives = true)
+@RunWith(AndroidJUnit4::class) class ProbeBusyOneLeaves : ProbeBusy(revisesAll = false, arrives = false)
+@RunWith(AndroidJUnit4::class) class ProbeBusyAllArrives : ProbeBusy(revisesAll = true, arrives = true)
+@RunWith(AndroidJUnit4::class) class ProbeBusyAllLeaves : ProbeBusy(revisesAll = true, arrives = false)
