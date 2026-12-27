@@ -559,7 +559,7 @@ export async function approvalHost(
       bind: async () => stubBinding,
       sessionSpec: (spec) => {
         // Task folders sit under the scratch directory, which differs per
-        // preparation; fixed stand-ins keep the instructions' hash stable.
+        // preparation; fixed stand-ins keep the run sheet's hash stable.
         const served = crewmateSessionSpec(
           paths,
           {

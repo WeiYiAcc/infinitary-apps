@@ -358,7 +358,12 @@ A crewmate that can open its guides reads that section as its `risk-radar` guide
 named in one sentence where the section would stand;
 a copy the person edited stays in the prompt as they wrote it (`withRadarGuide`,
 `src/core/prompts/crewGuides.ts`).
-With no runbook reader present, the crewmate prompt serves the same bundled care sections, the radar section among them, itself (`careGuideFor`, `src/core/pi/piResources.ts`), so a crewmate on a work computer or in a test is told the same; the review section has no such fallback.
+With no runbook reader present,
+the crewmate prompt serves the same bundled care sections itself,
+the radar section among them or named by its guide's sentence (`careGuideFor`,
+`src/core/pi/piResources.ts`),
+so a crewmate on a work computer or in a test is told the same;
+the review section has no such fallback.
 Turning it off leaves the names on the record and serves no procedure for them.
 Batched pull requests holds `batch-repair`, which repairs a held batch of the captain's own approved changes: it accounts for every failed test against every change in the batch, then sends back the changes at fault, fixes forward, merges a version that passed on a rerun, or runs the failed checks again for a flake that still gets an owner (`docs/forge.md`, "Batches of your own").
 Its Careful section (`careful.md`, selected by `care: reviewed` and `delivery: queue-pr`) reaches only a Careful task on batched pull requests: when it repairs a held batch, the batch's own check run with its fix is the fix's delivery check, never a live-proof scenario, so it pushes and confirms its story once the code review passes, runs its live proof beside that run, keeps the request title and squash message once the run started, and shows its merge card once its proof is accepted, the approval waiting for the run; for a held batch's fix only, this wins over the `careful-change` skill's push order and the proof handoff's "report without pushing" (`docs/forge.md`, "A held batch").

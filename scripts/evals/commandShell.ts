@@ -22,7 +22,7 @@ import { ShellFiles } from "./shellFiles.ts";
  * and help (`appToolAxi`), the launcher's answer path (`runTaskAxiCli`) and the channel's dispatch
  * to the granted tool (`answerAppToolOp`), in commands words. Only the HTTP hop between the shell
  * and the app is left out. The tools arm grants it no tool. In both arms `mkdir` and `cat` keep
- * files in the folders the seat's instructions name (`ShellFiles`), where real sessions write card
+ * files in the folders the seat's messages name (`ShellFiles`), where real sessions write card
  * bodies.
  */
 

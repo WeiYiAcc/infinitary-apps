@@ -4,10 +4,15 @@ The contract between agents and the card surface (decision D-9).
 Each kind lives in `src/core/prompts/cardContract.ts`:
 
 - **`CARD_AUTHORING`** - what a card IS and how it should look.
-  Every persona is served its reader’s text exactly once, the first mate in its prompt (`buildFirstmateSystemPrompt`) and a crewmate in its `cards` guide, and no descriptor repeats a sentence of it.
+  Every persona is served its reader’s text exactly once,
+  the first mate in its prompt (`buildFirstmateSystemPrompt`) and a crewmate in its `cards` guide and,
+  for the rules on language,
+  times and computer names,
+  its prompt (`CREWMATE_WRITING`),
+  and no descriptor repeats a sentence of it.
   A crewmate reads its guide before its first card or change story, or whole in its prompt where it can open no guide (`docs/orchestrator-contract.md`, "Guides a crewmate opens").
   That guide carries `CREWMATE_CARD_AUTHORING`,
-  the full text but for a playable preview's two passages,
+  the full text but for what `CREWMATE_WRITING` carries and a playable preview's two passages,
   which an answer task reads once in its brief's answer-shape section as `ANSWER_CARD_AUTHORING`,
   since only an answer draws a preview (INF-6570's budget card,
   the captain's choice);

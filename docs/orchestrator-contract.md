@@ -338,7 +338,9 @@ The first mate's ledger is `tests/firstmate-ledger/`, one file per trim: a new t
 A sentence that decides consent, what reaches the captain, merges, tests, private data or deleted files is protected word for word, and only the captain's approval changes one (`docs/testing.md`, "The protected sentences").
 The crewmate prompt follows the same homes: its tools say how `check_change`, `read_workflow`, `github_write` and `report` work, their refusals hold the repair, rerun and baseline limits, and the prompt keeps which move comes when.
 `file_followup` owns filing eligibility, duplicate searches, dependencies and continuations; `note_progress` owns the plan format, `report` owns waiting and finished declarations, and `emit_card` owns completion-card shapes.
-The general validation resource rule owns secret handling on every tier; the core keeps the specific Keychain consent and isolation instructions.
+The general validation resource rule owns secret handling on every tier;
+the core keeps the specific Keychain consent sentence,
+and the `keychain` guide holds the scratch home and stand-in instructions.
 
 ### Guides a crewmate opens
 

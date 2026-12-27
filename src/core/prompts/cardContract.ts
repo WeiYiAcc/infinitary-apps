@@ -22,10 +22,10 @@ export const ORDINARY_NOTE_READ_GUIDANCE = ordinaryNoteReadGuidance("tools");
  * - `CARD_AUTHORING` - what a card IS and how it should look: orient first,
  *   then the answer and the next step, draw it, one figure per part, `<details>` for evidence, the
  *   design-system vocabulary, the voice rules. It lives in ONE constant every
- *   persona renders exactly once for its reader (`buildCrewmateSystemPrompt` on Pi and
- *   Claude; `buildFirstmateSystemPrompt`), because the system prompt is
- *   the only channel that arrives whole on every backend and it is where the
- *   deliverable is already defined.
+ *   persona is served exactly once for its reader: the first mate in its
+ *   prompt, a crewmate in its `cards` guide (`crewGuides.ts`), or in its
+ *   prompt where it can open none. Both arrive whole on every backend; a
+ *   tool description does not.
  * - `CARD_MECHANICS` - how to CALL the tool: the card's two shapes, actions,
  *   effects and settle semantics, the body's wire format, id reuse. It stays
  *   in the descriptor, under the 2,048-character cap the Claude transport
@@ -62,11 +62,14 @@ export const ORDINARY_NOTE_READ_GUIDANCE = ordinaryNoteReadGuidance("tools");
  * both directions. The captain approved keeping crew-only passages out of
  * the first mate (FI3-566).
  *
- * Who reads a part: the two system prompts, or one of two brief sections a
- * crewmate is served only when its task needs them - the answer-shape
- * section of an answer task (`renderAnswerShapeSection`) and the basis
- * section of a change built on an answer (`basisSectionParts`). A plain
- * string is both prompts' and no brief's. Rendered with no reader, the
+ * Who reads a part: `firstmate` is its prompt. `crewmate` is a crewmate's
+ * `cards` guide for the authoring text and its prompt for the hand-over
+ * text, and `crewmate-writing` is always its prompt. `answer` and `basis`
+ * are brief sections a crewmate is served only when its task needs them -
+ * the answer-shape section of an answer task (`renderAnswerShapeSection`)
+ * and the basis section of a change built on an answer
+ * (`basisSectionParts`). A plain string is `firstmate`'s and `crewmate`'s
+ * and no brief's. Rendered with no reader, the
  * parts are the full approved source the digests in `piResources.test.ts`
  * hold, so moving a part between readers never rewrites it.
  */
@@ -103,7 +106,7 @@ const crewOnly = (text: string): InstructionPart => readBy(["crewmate"], text);
 const writing = (text: string, firstmate = true): InstructionPart =>
   readBy(firstmate ? ["firstmate", "crewmate-writing"] : ["crewmate-writing"], text);
 const plansOnly = (text: string): InstructionPart => readBy(["plans"], text);
-/** A crewmate's prompt and the first mate's composition guide (INF-16652's plan, part cards-take-asked-form). */
+/** A crewmate's cards guide and the first mate's composition guide (INF-16652's plan, part cards-take-asked-form). */
 const composing = (text: string): InstructionPart => readBy(["crewmate", "composition"], text);
 
 function renderInstructions(parts: readonly InstructionPart[], reader?: InstructionReader): string {
