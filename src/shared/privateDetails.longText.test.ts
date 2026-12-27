@@ -155,10 +155,16 @@ describe("the screen read run by run", () => {
       if (!last || find.start >= last.end) joined.push({ ...find });
       else {
         last.end = Math.max(last.end, find.end);
-        if (find.longest > last.longest) Object.assign(last, { kind: find.kind, longest: find.longest });
+        if (find.longest > last.longest)
+          Object.assign(last, { kind: find.kind, longest: find.longest });
       }
     }
-    return joined.map(({ kind, start, end }) => ({ kind, start, end, text: text.slice(start, end) }));
+    return joined.map(({ kind, start, end }) => ({
+      kind,
+      start,
+      end,
+      text: text.slice(start, end),
+    }));
   };
 
   it(`finds in the window and in a card's page what reading from every place finds, seed ${SEED}`, () => {
