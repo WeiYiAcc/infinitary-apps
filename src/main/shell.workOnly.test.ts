@@ -126,6 +126,40 @@ describe("a computer that joined to run work only", () => {
     await expect.poll(() => work.background.mock.calls.length).toBe(2);
   });
 
+  // Forgetting a first mate waits for a switch under way, so its grant is still kept as the window comes to it.
+  it("sets nothing up for a first mate that removed it as the window was coming to it", async () => {
+    const pro = await otherMac({}, { joinsFromAnotherMac: true });
+    const studio = await otherMac();
+    const { joinedDir } = await joinedEarlier(await pro.link("mac"));
+    const work = workHere();
+    // Refused each time, so nothing runs here and every check asks the system again.
+    work.background.mockImplementation(async () => "failed" as never);
+    let picked: Promise<boolean> | null = null;
+    const air = shell(joinedDir, work, {
+      view: {
+        link: (options) =>
+          new HomeLink({
+            ...options,
+            onState: (state) => {
+              if (state.removed) picked = air.shell.show(PRIMARY);
+              options.onState?.(state);
+            },
+          }),
+      },
+    });
+    await air.shell.start();
+    await air.until(() => air.view().workSetup?.state === "blocked");
+    await expect(air.shell.join(await studio.link("mac"))).resolves.toEqual({ ok: true });
+    await air.until(() => air.shell.firstMatesView().shown !== PRIMARY);
+    expect(work.background).toHaveBeenCalledTimes(1);
+
+    pro.pairing.remove(pro.pairing.list()[0]?.id as string, { farewell: true });
+    await air.until(() => picked !== null);
+    expect(await picked).toBe(true);
+    await air.until(() => !air.shell.firstMatesView().rows.some((row) => row.id === PRIMARY));
+    expect(work.background).toHaveBeenCalledTimes(1);
+  });
+
   // The blank window of #3018: a restarted window asks its look before a home far away has refused it.
   it("answers what its window asked before the refusal came, so the window draws", async () => {
     const pro = await otherMac({}, { joinsFromAnotherMac: true });

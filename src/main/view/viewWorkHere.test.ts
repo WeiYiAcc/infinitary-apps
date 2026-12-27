@@ -106,10 +106,11 @@ it.each([
 });
 
 it("never takes another first mate's work in the folder for this one's", () => {
-  const { work, folder, run, later } = workBeside();
-  run({ ...GRANT, deviceId: "0e5d1f0a-3a39-4b2b-8a53-7f0d0c1b2a33" });
+  const { work, folder, run } = workBeside();
+  // Its own first mate let it work here once, which the folder still says after another's work took it.
+  run()();
   folder.ownAbilities({ control: false, work: true });
+  run({ ...GRANT, deviceId: "0e5d1f0a-3a39-4b2b-8a53-7f0d0c1b2a33" });
   work.checked({ state: "blocked", reason: "other-home" });
-  later(WORK_REACH_GRACE_MS);
   expect(work.reading()).toEqual({ workSetup: { state: "blocked", reason: "other-home" } });
 });
