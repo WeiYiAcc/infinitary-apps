@@ -5,7 +5,6 @@ import {
   type CardMessage,
   type CardThread,
   cardPresentation,
-  type PastCard,
   type TurnImage,
 } from "@shared/cards";
 import { characterBoundary, cutText } from "@shared/textCut";
@@ -16,7 +15,7 @@ import type { AskRecord } from "../storage/askStore";
 import type { CardSearchInput, CardSearchRow } from "../storage/cardSearch";
 import { TaskService } from "../tasks/taskService";
 import type { AskEnding, AskState, AskThread } from "./askEnding";
-import { servedCardParts, servedChoice } from "./cardReadParts";
+import { type AgentPastCard, servedCardParts, servedChoice } from "./cardReadParts";
 import type { ThreadOwed } from "./cardThreads";
 import type { CrewSupervisor } from "./crewSupervisor";
 import { answersWithAuthorWordsMarked } from "./readerData";
@@ -37,8 +36,8 @@ export type OpenWorkHost = {
   openCards: () => Card[];
   /** A card's row, open or closed. */
   storedCard: (cardId: string) => Card | undefined;
-  /** A closed card as the captain last saw it. */
-  pastCard: (cardId: string) => PastCard | undefined;
+  /** A closed card as the captain last saw it, its choices with their effects. */
+  pastCard: (cardId: string) => AgentPastCard | undefined;
   owed: (cardId: string) => ThreadOwed;
   /** Where a card stands for the captain (`CardService.place`). */
   place: (cardId: string) => CardPlace | undefined;
@@ -69,7 +68,7 @@ export function openWorkHost(
     ending: supervisor.askEnding,
     openCards: () => cards.snapshot(),
     storedCard: (id) => cards.get(id) ?? cards.stored(id),
-    pastCard: (id) => cards.past(id),
+    pastCard: (id) => cards.pastForAgent(id),
     owed: (id) => cards.owed(id),
     place: (id) => cards.place(id),
     thread: (id) => cards.thread(id),

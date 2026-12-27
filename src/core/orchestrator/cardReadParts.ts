@@ -1,6 +1,6 @@
 import { NON_COPY, textOf } from "@shared/cardHeadings";
 import { optionValue, selectOptions } from "@shared/cardQuestions";
-import type { CardAction } from "@shared/cards";
+import type { CardAction, PastCard } from "@shared/cards";
 import { type BodyNode, parsedBody } from "@shared/cardWords";
 import { hasHook } from "@shared/codeNames";
 import { seatTool } from "../axi/appToolWords";
@@ -8,6 +8,9 @@ import { choiceWithAuthorWordsMarked, servedBodyWords } from "./readerData";
 
 /** Marks a card's own words for an agent: an unsafe data reader's come back fenced. */
 type Served = (words: string) => string;
+
+/** A closed card with what each choice did, which `PastCard` leaves out so no window can run it. */
+export type AgentPastCard = Omit<PastCard, "actions"> & { actions: CardAction[] };
 
 /**
  * A card's body as the first mate reads it: its words, what its drawings and

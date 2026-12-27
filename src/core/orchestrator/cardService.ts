@@ -53,6 +53,7 @@ import { CardEvidence, type CardInteractionEvidence } from "./cardEvidence";
 import { CardFactsRefresh } from "./cardFactsRefresh";
 import { cardPlaceOf } from "./cardPlace";
 import { cardHostMarks } from "./cardProjects";
+import type { AgentPastCard } from "./cardReadParts";
 import { CardRelease } from "./cardRelease";
 import { CardRequiredActions } from "./cardRequiredActions";
 import { CardResolutions } from "./cardResolutions";
@@ -1135,6 +1136,12 @@ export class CardService {
     const past = this.host.cardStore.past(cardId);
     const taskKey = past?.taskId ? this.host.tasks.get(past.taskId)?.key : undefined;
     return past && taskKey ? { ...past, taskKey } : past;
+  }
+
+  /** A closed card for an agent's read: `past`, each choice with the effect it had (`CardStore.pastActions`). */
+  pastForAgent(cardId: string): AgentPastCard | undefined {
+    const past = this.past(cardId);
+    return past && { ...past, actions: this.host.cardStore.pastActions(cardId) ?? past.actions };
   }
 
   /** A card's thread as it stands, oldest first (`CardThreads`). */

@@ -114,6 +114,11 @@ describe("open_work card", () => {
     const past = JSON.parse(await read());
     expect(past.state).toBe("closed");
     expect(past.ending.chose).toBe("Use this");
+    expect(past.actions).toContainEqual({
+      id: "devices",
+      label: "Open Devices",
+      effect: { kind: "open", target: "devices" },
+    });
     expect(past.body).toContain("When should counting start?");
     expect(await read({ markup: true })).toBe(BODY);
   });

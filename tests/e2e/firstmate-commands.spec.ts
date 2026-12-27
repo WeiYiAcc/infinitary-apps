@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { SEAT_COMMAND_TOOL_NAME } from "../../src/core/axi/seatCommands";
 import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
 import { CLAUDE_SEAT_TOOL_PREFIX } from "../../src/core/storage/sessionReader";
+import { namedFields, readPagedTaskQuery } from "../helpers/taskQueryText";
 import { claudeSeatRequests, launchClaudeSeat, otherSeatRequests } from "./claudeSeat";
 import { askFirstmate } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
@@ -46,6 +47,17 @@ test.afterEach(async () => {
   await mockProvider.close();
 });
 
+/** The filed card's choices, in the order and form a card read gives them. */
+const CHOICES = [
+  {
+    id: "folder",
+    label: "Choose folder",
+    default: true,
+    effect: { kind: "open", target: "projects", folder: true },
+  },
+  { id: "wait", label: "Leave it waiting" },
+];
+
 /** The captain sends `words`, the first mate answers with `lines`, and each line's answer comes back. */
 async function runLines(page: Page, words: string, lines: readonly string[]): Promise<string[]> {
   const turn = mockProvider.scriptFirstmateTurn(
@@ -89,7 +101,7 @@ for (const { runtime, prefix, launch, requests } of RUNTIMES) {
     await page.screenshot({ path: test.info().outputPath("command-card.png") });
 
     const [both, wrong] = await runLines(page, "File the gauge repair and tell me when it is in", [
-      `infinitary-task-axi create --title 'Repair the gauge' --short-title 'Gauge repair' --goal 'The gauge reads true again.' && infinitary-card-axi emit --title 'Gauge repair filed' --body '<p>It waits in the backlog.</p>'`,
+      `infinitary-task-axi create --title 'Repair the gauge' --short-title 'Gauge repair' --goal 'The gauge reads true again.' && infinitary-card-axi emit --title 'Gauge repair filed' --body '<p>It waits in the backlog.</p>' --actions '${JSON.stringify(CHOICES)}'`,
       "infinitary-task-axi create --title 'No such field' --goal 'Never filed.' --colour red",
     ]);
     expect(both).toContain("[infinitary-task-axi create]");
@@ -132,7 +144,6 @@ for (const { runtime, prefix, launch, requests } of RUNTIMES) {
     );
     const reads = [
       `infinitary-task-axi tasks --key ${gauge?.key}`,
-      `infinitary-task-axi tasks --key ${gauge?.key} --field policies`,
       `infinitary-task-axi open-work --card ${filed?.id}`,
       `infinitary-task-axi open-work --card ${filed?.id} --markup`,
     ];
@@ -141,27 +152,47 @@ for (const { runtime, prefix, launch, requests } of RUNTIMES) {
       const steps = requests(mockProvider).map((body) => latestServedTurn(body)?.toolResults ?? []);
       return wholeAnswers(steps, clipped);
     };
+    const fieldReads = (words: string, overview = "") =>
+      whole(
+        words,
+        namedFields(overview).map(
+          (field) => `infinitary-task-axi tasks --key ${gauge?.key} --field ${field}`,
+        ),
+      );
     const open = await whole("What do that task and card say?", [
       ...reads,
       "infinitary-task-axi open-work --markup",
     ]);
-    expect(open[4]).toContain("markup reads one card's body: pass card with it.");
+    const openFields = await fieldReads("What did that leave out?", open[0]);
     const ended = await runLines(page, "The gauge reads true, so end both", [
       `infinitary-card-axi close --card-id ${filed?.id} --reason 'The gauge reads true.'`,
       `infinitary-task-axi update --task ${gauge?.key} --drop --reason 'The gauge reads true.'`,
     ]);
     const closed = await whole("What do they say now that they ended?", reads);
-    for (const [state, status, [overview, policies, words, markup]] of [
-      ["open", "open", open],
-      ["closed", "dropped", closed],
+    const closedFields = await fieldReads("What did that leave out now?", closed[0]);
+    expect(open[3]).toContain("markup reads one card's body: pass card with it.");
+    for (const [state, status, [overview = "", words, markup], fields] of [
+      ["open", "open", open, openFields],
+      ["closed", "dropped", closed, closedFields],
     ] as const) {
-      expect(overview, state).toMatch(/Shortened or left out, whole with field: [^\n]*policies/);
+      expect(namedFields(overview), state).toContain("policies");
       expect(overview, state).toContain('"title":"Repair the gauge"');
       expect(overview, state).toContain(`"status":"${status}"`);
-      expect(policies, state).toContain("field policies as json");
-      expect(policies, state).toContain('"source"');
+      // It throws when a named field's read is missing or stops short of the whole.
+      const [row] = readPagedTaskQuery([overview, ...fields]);
+      expect(row, state).toMatchObject({
+        policies: { delivery: { source: expect.any(String) } },
+        // A task's folder and computer are named once it has left the backlog.
+        ...(state === "closed"
+          ? {
+              computer: expect.stringMatching(/./),
+              evidence_folder: expect.stringContaining(gauge?.id ?? "no task"),
+            }
+          : {}),
+      });
       expect(words, state).toContain(`"state":"${state}"`);
       expect(words, state).toContain('"body":"It waits in the backlog."');
+      for (const choice of CHOICES) expect(words, state).toContain(JSON.stringify(choice));
       expect(words, state).toContain(
         "infinitary-task-axi open-work with card and markup true reads it",
       );
@@ -174,7 +205,20 @@ for (const { runtime, prefix, launch, requests } of RUNTIMES) {
     expect(names.sort()).toEqual([`${prefix}${SEAT_COMMAND_TOOL_NAME}`, `${prefix}read_more`]);
     await test.info().attach("command-answers", {
       body: JSON.stringify(
-        { card, record, help, both, wrong, refusals, open, ended, closed, names },
+        {
+          card,
+          record,
+          help,
+          both,
+          wrong,
+          refusals,
+          open,
+          openFields,
+          ended,
+          closed,
+          closedFields,
+          names,
+        },
         null,
         2,
       ),

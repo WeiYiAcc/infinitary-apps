@@ -2,6 +2,7 @@ import { sentPicturesOf } from "@shared/attachments";
 import { withPictureSizes } from "@shared/cardPictureSizes";
 import {
   type Card,
+  type CardAction,
   type CardAnswer,
   type CardMessage,
   type CardMessageWho,
@@ -977,24 +978,9 @@ export class CardStore {
    * card, oldest first.
    */
   past(cardId: string, evidence?: readonly CardObservation[]): PastCard | undefined {
-    const row = this.row(cardId) as
-      | (Row & { chosen_action: string | null; answers_json: string | null })
-      | undefined;
-    if (!row || row.resolved_at === null) return undefined;
-    const card = fromRow(row);
-    if (!card) return undefined;
-    const observations = (evidence ?? this.observations(cardId)).filter(
-      (entry) => !row.lifecycle_id || entry.lifecycleId === row.lifecycle_id,
-    );
-    const closing = observations.findLast(
-      (entry) =>
-        (entry.kind === "action" && entry.payload.closes && entry.payload.recognized) ||
-        entry.kind === "exit",
-    );
-    const offers = observations.flatMap((entry) => (entry.kind === "offer" ? [entry] : []));
-    const seenOfferId = observations.findLast((entry) => entry.kind === "seen")?.offerId;
-    const offerId = seenOfferId ?? closing?.offerId ?? offers.at(-1)?.id;
-    const offer = offers.find((entry) => entry.id === offerId)?.payload;
+    const last = this.lastSeen(cardId, evidence);
+    if (!last) return undefined;
+    const { row, resolvedAt, card, closing, offer } = last;
 
     let how: PastEnding = "unknown";
     let actionId: string | undefined;
@@ -1074,7 +1060,7 @@ export class CardStore {
       ...(card.files?.length ? { files: card.files } : {}),
       ending: {
         how,
-        at: closing?.recordedAt ?? row.resolved_at,
+        at: closing?.recordedAt ?? resolvedAt,
         ...(actionId ? { actionId } : {}),
         ...(label ? { label } : {}),
         ...(labelSaid ? { labelSaid } : {}),
@@ -1085,6 +1071,38 @@ export class CardStore {
       ...(carried ? { carried } : {}),
       messages: this.messages(cardId),
     };
+  }
+
+  /**
+   * The choices of the version `past` gives, with the effects it leaves out so
+   * that no view of a closed card can run one: for an agent's read only.
+   */
+  pastActions(cardId: string): CardAction[] | undefined {
+    const last = this.lastSeen(cardId);
+    return last && (last.offer?.actions ?? last.card.actions);
+  }
+
+  /** A closed card's row, its closing interaction and the offer the captain last saw (`past`). */
+  private lastSeen(cardId: string, evidence?: readonly CardObservation[]) {
+    const row = this.row(cardId) as
+      | (Row & { chosen_action: string | null; answers_json: string | null })
+      | undefined;
+    if (!row || row.resolved_at === null) return undefined;
+    const card = fromRow(row);
+    if (!card) return undefined;
+    const observations = (evidence ?? this.observations(cardId)).filter(
+      (entry) => !row.lifecycle_id || entry.lifecycleId === row.lifecycle_id,
+    );
+    const closing = observations.findLast(
+      (entry) =>
+        (entry.kind === "action" && entry.payload.closes && entry.payload.recognized) ||
+        entry.kind === "exit",
+    );
+    const offers = observations.flatMap((entry) => (entry.kind === "offer" ? [entry] : []));
+    const seenOfferId = observations.findLast((entry) => entry.kind === "seen")?.offerId;
+    const offerId = seenOfferId ?? closing?.offerId ?? offers.at(-1)?.id;
+    const offer = offers.find((entry) => entry.id === offerId)?.payload;
+    return { row, resolvedAt: row.resolved_at, card, closing, offer };
   }
 
   /** How a resolved card's row ended (`rowEnding`); undefined while it is open. */
