@@ -13139,7 +13139,9 @@
     <string name="viewPillControlOff">يأخذ هذا الحاسوب العمل لنائب القبطان على %1$s، لكنه لا يستطيع التحكم فيه. للتحكم فيه من هنا، فعّل يمكنه التحكم في نائب القبطان لهذا الحاسوب من الإعدادات ← الأجهزة على %1$s.</string>
     <string name="viewPillNewer">يستخدم %1$s إصدارًا أحدث من Infinitary. حدّث Infinitary على هذا الكمبيوتر لإجراء تغييرات.</string>
     <string name="viewPillNewerHears">لدى %1$s إصدار أحدث من Infinitary. لا يزال نائب القبطان يسمع رسائلك، وستعود الأزرار بعد تحديث Infinitary على هذا الحاسوب.</string>
+    <string name="viewPillNoControl">لا يستطيع هذا الحاسوب التحكم في نائب القبطان على %1$s. للتحكم فيه من هنا، فعّل يمكنه التحكم في نائب القبطان لهذا الحاسوب من الإعدادات ← الأجهزة على %1$s.</string>
     <string name="viewPillOlderHears">لدى %1$s إصدار أقدم من Infinitary. لا يزال نائب القبطان يسمع رسائلك، وستعود الأزرار بعد تحديث Infinitary هناك.</string>
+    <string name="viewPillWorkStarting">يستعد هذا الحاسوب لأخذ العمل لنائب القبطان على %1$s، لكنه لا يستطيع التحكم فيه. للتحكم فيه من هنا، فعّل يمكنه التحكم في نائب القبطان لهذا الحاسوب من الإعدادات ← الأجهزة على %1$s.</string>
     <string name="viewReturnPasteLabel">العنوان الذي انتهى عنده متصفحك بعد %1$s</string>
     <string name="viewReturnPasteLead">وافق في صفحة %1$s. سينتهي متصفحك بعدها عند صفحة لا يمكن الوصول إليها. انسخ عنوان تلك الصفحة والصقه هنا.</string>
     <string name="viewReturnPastePlaceholder">الصق العنوان</string>

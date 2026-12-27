@@ -10586,7 +10586,9 @@ public enum PhoneMessages {
     public static func `viewPillControlOff`(`name`: String) -> String { PhoneWords.format("viewPillControlOff", [`name`]) }
     public static func `viewPillNewer`(`name`: String) -> String { PhoneWords.format("viewPillNewer", [`name`]) }
     public static func `viewPillNewerHears`(`name`: String) -> String { PhoneWords.format("viewPillNewerHears", [`name`]) }
+    public static func `viewPillNoControl`(`name`: String) -> String { PhoneWords.format("viewPillNoControl", [`name`]) }
     public static func `viewPillOlderHears`(`name`: String) -> String { PhoneWords.format("viewPillOlderHears", [`name`]) }
+    public static func `viewPillWorkStarting`(`name`: String) -> String { PhoneWords.format("viewPillWorkStarting", [`name`]) }
     public static func `viewReturnPasteLabel`(`name`: String) -> String { PhoneWords.format("viewReturnPasteLabel", [`name`]) }
     public static func `viewReturnPasteLead`(`name`: String) -> String { PhoneWords.format("viewReturnPasteLead", [`name`]) }
     public static func `viewReturnPastePlaceholder`() -> String { PhoneWords.format("viewReturnPastePlaceholder", []) }
@@ -21269,7 +21271,9 @@ extension PhoneWords {
         "viewPillControlOff": ["name"],
         "viewPillNewer": ["name"],
         "viewPillNewerHears": ["name"],
+        "viewPillNoControl": ["name"],
         "viewPillOlderHears": ["name"],
+        "viewPillWorkStarting": ["name"],
         "viewReturnPasteLabel": ["name"],
         "viewReturnPasteLead": ["name"],
         "viewReturnPastePlaceholder": [],

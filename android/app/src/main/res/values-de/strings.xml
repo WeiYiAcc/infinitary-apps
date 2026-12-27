@@ -11679,7 +11679,9 @@
     <string name="viewPillControlOff">Dieser Computer übernimmt Arbeit für deinen ersten Offizier auf %1$s. Er kann ihn nicht steuern. Um ihn von hier zu steuern, schalte auf %1$s unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.</string>
     <string name="viewPillNewer">Auf %1$s läuft eine neuere Version von Infinitary. Aktualisiere Infinitary auf diesem Computer, um Änderungen vorzunehmen.</string>
     <string name="viewPillNewerHears">%1$s hat ein neueres Infinitary. Dein erster Offizier hört deine Nachrichten weiterhin, und die Schaltflächen kommen zurück, sobald Infinitary auf diesem Computer aktualisiert ist.</string>
+    <string name="viewPillNoControl">Dieser Computer kann deinen ersten Offizier auf %1$s nicht steuern. Um ihn von hier zu steuern, schalte auf %1$s unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.</string>
     <string name="viewPillOlderHears">%1$s hat ein älteres Infinitary. Dein erster Offizier hört deine Nachrichten weiterhin, und die Schaltflächen kommen zurück, sobald Infinitary dort aktualisiert ist.</string>
+    <string name="viewPillWorkStarting">Dieser Computer bereitet sich darauf vor, Arbeit für deinen ersten Offizier auf %1$s zu übernehmen. Er kann ihn nicht steuern. Um ihn von hier zu steuern, schalte auf %1$s unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.</string>
     <string name="viewReturnPasteLabel">Die Adresse, auf der dein Browser nach %1$s gelandet ist</string>
     <string name="viewReturnPasteLead">Bestätige auf der Seite von %1$s. Danach landet dein Browser auf einer Seite, die nicht erreichbar ist. Kopiere die Adresse dieser Seite und füge sie hier ein.</string>
     <string name="viewReturnPastePlaceholder">Adresse einfügen</string>

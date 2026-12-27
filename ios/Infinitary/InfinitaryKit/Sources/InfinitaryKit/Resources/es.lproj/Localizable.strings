@@ -10216,7 +10216,9 @@
 "viewPillControlOff" = "Esta computadora acepta trabajo para tu primer oficial en %1$@. No puede controlarlo. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en %1$@.";
 "viewPillNewer" = "%1$@ tiene una versión más reciente de Infinitary. Actualiza Infinitary en esta computadora para hacer cambios.";
 "viewPillNewerHears" = "%1$@ tiene un Infinitary más reciente. Tu primer oficial sigue escuchando tus mensajes, y los botones vuelven cuando se actualice Infinitary en esta computadora.";
+"viewPillNoControl" = "Esta computadora no puede controlar a tu primer oficial en %1$@. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en %1$@.";
 "viewPillOlderHears" = "%1$@ tiene un Infinitary más antiguo. Tu primer oficial sigue escuchando tus mensajes, y los botones vuelven cuando se actualice Infinitary allí.";
+"viewPillWorkStarting" = "Esta computadora se está preparando para aceptar trabajo para tu primer oficial en %1$@. No puede controlarlo. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en %1$@.";
 "viewReturnPasteLabel" = "La dirección en la que terminó tu navegador después de %1$@";
 "viewReturnPasteLead" = "Aprueba en la página de %1$@. Tu navegador terminará en una página a la que no se puede llegar. Copia la dirección de esa página y pégala aquí.";
 "viewReturnPastePlaceholder" = "pega la dirección";

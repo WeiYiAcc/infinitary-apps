@@ -10580,7 +10580,9 @@ viewOwnUpdatePastHome	version
 viewPillControlOff	name	
 viewPillNewer	name	
 viewPillNewerHears	name	
+viewPillNoControl	name	
 viewPillOlderHears	name	
+viewPillWorkStarting	name	
 viewReturnPasteLabel	name	
 viewReturnPasteLead	name	
 viewReturnPastePlaceholder		

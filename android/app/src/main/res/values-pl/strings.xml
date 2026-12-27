@@ -12409,7 +12409,9 @@
     <string name="viewPillControlOff">Ten komputer przyjmuje pracę dla twojego pierwszego oficera na komputerze %1$s. Nie może nim sterować. Aby sterować nim stąd, włącz dla tego komputera „Może sterować twoim pierwszym oficerem” w sekcji Ustawienia → Urządzenia na komputerze %1$s.</string>
     <string name="viewPillNewer">Na komputerze %1$s jest nowsza wersja Infinitary. Zaktualizuj Infinitary na tym komputerze, aby wprowadzać zmiany.</string>
     <string name="viewPillNewerHears">Na komputerze %1$s jest nowsza wersja Infinitary. Twój pierwszy oficer nadal odbiera twoje wiadomości, a przyciski wrócą po aktualizacji Infinitary na tym komputerze.</string>
+    <string name="viewPillNoControl">Ten komputer nie może sterować twoim pierwszym oficerem na komputerze %1$s. Aby sterować nim stąd, włącz dla tego komputera „Może sterować twoim pierwszym oficerem” w sekcji Ustawienia → Urządzenia na komputerze %1$s.</string>
     <string name="viewPillOlderHears">Na komputerze %1$s jest starsza wersja Infinitary. Twój pierwszy oficer nadal odbiera twoje wiadomości, a przyciski wrócą po aktualizacji Infinitary na tamtym komputerze.</string>
+    <string name="viewPillWorkStarting">Ten komputer przygotowuje się do przyjmowania pracy dla twojego pierwszego oficera na komputerze %1$s. Nie może nim sterować. Aby sterować nim stąd, włącz dla tego komputera „Może sterować twoim pierwszym oficerem” w sekcji Ustawienia → Urządzenia na komputerze %1$s.</string>
     <string name="viewReturnPasteLabel">Adres, na którym przeglądarka zatrzymała się po stronie %1$s</string>
     <string name="viewReturnPasteLead">Zatwierdź na stronie %1$s. Przeglądarka zatrzyma się potem na stronie, której nie da się otworzyć. Skopiuj adres tej strony i wklej go tutaj.</string>
     <string name="viewReturnPastePlaceholder">wklej adres</string>
