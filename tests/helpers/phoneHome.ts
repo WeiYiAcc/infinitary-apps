@@ -89,6 +89,7 @@ import { projectFilterCommand } from "./phoneProjectFilter";
 import { pointSenderAtRelay, startPhonePushRelay } from "./phonePushRelay";
 import { CARD_RECORDINGS } from "./phoneRecordings";
 import { removeEveryDevice } from "./phoneRemove";
+import { changeProbeCards, raiseProbeCards } from "./phoneProbeFocus";
 import { raiseRevisedCard, reviseRevisedCard } from "./phoneRevisedCard";
 import { seedRowMoves, seedTalkFixture, seedTalkTags } from "./phoneRowMoves";
 import { phoneRunCardControls, phoneRunCardCrew } from "./phoneRunCard";
@@ -1678,6 +1679,12 @@ export async function startPhoneHome(
           result = await driftCard();
           break;
         // INF-6865: a long decision, card 2 of 3, which the crewmate revises in place while the captain reads it.
+        case "POST probe-focus":
+          result = await raiseProbeCards(core, await controlBody(request));
+          break;
+        case "POST probe-focus-change":
+          result = await changeProbeCards(core, await controlBody(request));
+          break;
         case "POST revised-scroll-card":
           result = await raiseRevisedCard(core);
           break;
