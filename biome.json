@@ -521,6 +521,7 @@
         "!src/core/orchestrator/crewTurns.workspace.test.ts",
         "!src/core/orchestrator/crewWatch.git.test.ts",
         "!src/core/orchestrator/idleLadder.waits.test.ts",
+        "!src/core/orchestrator/idleLadder.reviewBase.test.ts",
         "!src/core/orchestrator/idleLadder.mergeLine.test.ts",
         "!src/core/orchestrator/restingBuilder.lane.test.ts",
         "!src/core/orchestrator/repairConversations.test.ts",
