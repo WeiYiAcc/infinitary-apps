@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "open-code-go-decision-makers",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "OpenCode Go's newer decision models show their maker",
+      "body": "When OpenCode Go's catalog lists Jev 1.16 or Gemini Decision 2, Decisions now shows TypeSafe for Jev 1.16 and Google for Gemini Decision 2, as it does for Jev 1.14 and Gemini Decision 1. Before, both fell back to OpenCode Go.",
+      "noPicture": "The picker shows these two models only once the pi.dev catalog lists them; the change is the maker named beside each row.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

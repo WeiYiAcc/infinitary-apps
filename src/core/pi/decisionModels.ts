@@ -22,8 +22,10 @@ export const DECISION_PROVIDERS: readonly string[] = ["openrouter", OPENCODE_GO_
 // i18n-exempt: model makers
 const OPENCODE_GO_MAKERS: Readonly<Record<string, string>> = {
   "jev-1.14": "TypeSafe",
+  "jev-1.16": "TypeSafe",
   "gpt-6-luna-decision": "OpenAI",
   "gemini-decision-1": "Google",
+  "gemini-decision-2": "Google",
 };
 
 /**
