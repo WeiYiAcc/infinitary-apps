@@ -552,7 +552,7 @@ signed-in account of that provider whose Pi catalog lists a System One decision 
 and its row opens that provider's models.
 Today that is OpenRouter (FI3-505) and OpenCode Go.
 The picker lists every System One model in the provider's Pi classifier catalog, grouped under its maker, makers A to Z, a family's Latest alias (an id starting `~`) first and then by name, each row reading the model and dollars per million input tokens; output is free.
-The maker is the catalog name's `Maker: ` prefix (`LiquidAI: d1` reads LiquidAI); for an OpenCode Go row without one, the prefix of the wrap's entry of the same id ("OpenCode Go", below); else the id's owner segment, else the provider's name.
+The maker is the catalog name's `Maker: ` prefix (`LiquidAI: d1` reads LiquidAI); for an OpenCode Go row without one, the maker the small id table names ("OpenCode Go", below); else the id's owner segment, else the provider's name.
 The list scrolls like the "A specific model" picker, and every row is a button reached from the keyboard.
 These classifiers never appear in the chat model board or under "A specific model".
 TypeSafe Jev and its separate key form remain.
@@ -618,8 +618,8 @@ The Pi 1.10.0 catalog lists 48 decision models there from 18 makers, LiquidAI's 
 
 OpenCode Go serves decision models at `https://opencode.ai/inference/go/systemone/v1` under the same Go key as its chat models, and each call counts against the Go allowance at list price.
 Pi 1.10.0's opencode-go provider lists Jev 1.14 ($0.042 per million input tokens), GPT-6 Luna Decision and Gemini Decision 1 (each $0.10) and makes the System One call itself.
-Pi 1.10.0 names them without their maker, so Decisions takes each one's maker from a table of the three ids (`TypeSafe` for Jev 1.14).
-Decisions offers all three.
+Pi 1.10.0 names them without their maker, so Decisions takes each one's maker from a small table by id: `TypeSafe` for Jev 1.14 and Jev 1.16, `OpenAI` for GPT-6 Luna Decision, and `Google` for Gemini Decision 1 and Gemini Decision 2.
+The bundled catalog lists the first three; once the pi.dev catalog lists Jev 1.16 and Gemini Decision 2, Decisions offers them under those makers too.
 `INFINITARY_OPENCODE_GO_DECISIONS_BASE_URL` redirects Go's decision address in unpackaged dev/e2e runs, and the e2e launcher points it at a closed port so no journey reaches OpenCode.
 
 ### Learned charge facts

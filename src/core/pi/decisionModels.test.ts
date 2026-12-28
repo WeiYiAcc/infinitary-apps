@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
@@ -8,6 +8,7 @@ import {
   type DecisionsSettings,
 } from "@shared/decisions";
 import { DECISION_APPROVAL_VERSION } from "@shared/decisionUses";
+import { OPENCODE_GO_PROVIDER_ID } from "@shared/providers";
 import { expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type DecisionModel, DecisionModels, type DecisionUsage } from "../decisions/decisionModel";
@@ -477,6 +478,62 @@ it("refuses a reply past 64 KB before Pi parses it, and the person's own model a
     size = 70 * 1024;
     expect(await ask()).toMatchObject(fellBack);
     expect(renewals).toEqual([]);
+  } finally {
+    server.closeAllConnections();
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await catalogRefreshesSettled();
+  }
+});
+
+it("names each OpenCode Go decision model with its maker from the id table", async () => {
+  // Intent: the captain's choice on the vendor-mapping question asked for
+  // Jev 1.16 and Gemini Decision 2 to show their makers beside the three listed.
+  const catalog = readFileSync(join(__dirname, "fixtures", "pidevOpenCodeGoCatalog.json"), "utf8");
+  const server = createServer((request, response) => {
+    if (request.method === "GET" && request.url === "/api/models/providers/opencode-go") {
+      response.writeHead(200, {
+        "content-type": "application/json",
+        "last-modified": new Date(Date.now() + 60_000).toUTCString(),
+      });
+      response.end(catalog);
+      return;
+    }
+    response.writeHead(404);
+    response.end();
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const dir = scratchDir("infinitary-opencode-go-makers-");
+  mkdirSync(dir, { recursive: true });
+  const authPath = join(dir, "auth.json");
+  writeFileSync(
+    authPath,
+    JSON.stringify({
+      [OPENCODE_GO_PROVIDER_ID]: { type: "api_key", key: "go-key-in-this-test" },
+    }),
+    { mode: 0o600 },
+  );
+  let settle: () => void = () => {};
+  const refreshed = new Promise<void>((resolve) => {
+    settle = resolve;
+  });
+  try {
+    const runtime = await createModelRuntime({
+      authPath,
+      modelsPath: join(dir, "models.json"),
+      catalogBaseUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+      onCatalogRefreshed: () => settle(),
+    });
+    await refreshed;
+    const makers = Object.fromEntries(
+      decisionModelsOf(runtime, OPENCODE_GO_PROVIDER_ID).map((model) => [model.id, model.vendor]),
+    );
+    expect(makers).toEqual({
+      "gemini-decision-1": "Google",
+      "gemini-decision-2": "Google",
+      "gpt-6-luna-decision": "OpenAI",
+      "jev-1.14": "TypeSafe",
+      "jev-1.16": "TypeSafe",
+    });
   } finally {
     server.closeAllConnections();
     await new Promise<void>((resolve) => server.close(() => resolve()));
